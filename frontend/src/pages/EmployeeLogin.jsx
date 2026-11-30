@@ -3,9 +3,14 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff, Shield, UserCog, ArrowRight } from 'lucide-react'
 import { API_URL } from '../config/api'
 import suimfxLogo from '../assets/suimfxLogo.png'
+import { useBranding } from '../context/BrandingContext'
 
 const EmployeeLogin = () => {
   const navigate = useNavigate()
+  // Resolved from the host, so a broker's own domain shows the broker's mark
+  // here instead of the platform's. On the platform's own hosts there is no
+  // tenant and this stays null, which is the fallback below.
+  const { branding } = useBranding()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -94,7 +99,11 @@ const EmployeeLogin = () => {
           {/* Logo */}
           <div className="flex justify-center mb-6">
             <Link to="/">
-              <img src={suimfxLogo} alt="Suimfx" className="h-20 sm:h-24 w-auto" />
+              <img
+                src={branding?.logo || suimfxLogo}
+                alt={branding?.brandName || 'Forexmt24'}
+                className="h-20 sm:h-24 w-auto object-contain"
+              />
             </Link>
           </div>
 

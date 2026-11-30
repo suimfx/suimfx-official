@@ -3,9 +3,13 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff, Shield, UserCog, ArrowRight } from 'lucide-react'
 import { API_URL } from '../config/api'
 import suimfxLogo from '../assets/suimfxLogo.png'
+import { useBranding } from '../context/BrandingContext'
 
 const AdminLogin = () => {
   const navigate = useNavigate()
+  // Same as the employee portal: the mark follows the host, so opening this on
+  // a broker's domain shows that broker rather than the platform.
+  const { branding } = useBranding()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -61,7 +65,11 @@ const AdminLogin = () => {
           {/* Logo */}
           <div className="flex justify-center mb-6">
             <Link to="/">
-              <img src={suimfxLogo} alt="Forexmt24" className="h-20 sm:h-24 w-auto" />
+              <img
+                src={branding?.logo || suimfxLogo}
+                alt={branding?.brandName || 'Forexmt24'}
+                className="h-20 sm:h-24 w-auto object-contain"
+              />
             </Link>
           </div>
 
