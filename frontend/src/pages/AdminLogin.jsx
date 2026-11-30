@@ -50,18 +50,18 @@ const AdminLogin = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4 py-8 sm:p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-surface flex items-center justify-center px-4 py-8 sm:p-4 relative overflow-hidden">
       {/* Background Effects */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#4c1d1d_0%,_transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_#312e81_0%,_transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--ui-glow-1)_0%,_transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--ui-glow-2)_0%,_transparent_50%)]" />
         <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-red-500/10 rounded-full blur-[100px]" />
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-[120px]" />
       </div>
       
       {/* Admin Login Card */}
       <div className="relative w-full max-w-md">
-        <div className="bg-slate-900/80 backdrop-blur-xl rounded-2xl border border-slate-800 p-5 sm:p-8 shadow-2xl">
+        <div className="bg-surface-2/80 backdrop-blur-xl rounded-2xl border border-hair-soft p-5 sm:p-8 shadow-2xl">
           {/* Logo */}
           <div className="flex justify-center mb-6">
             <Link to="/">
@@ -83,45 +83,45 @@ const AdminLogin = () => {
 
           {/* Header */}
           <div className="text-center mb-6">
-            <h1 className="text-xl sm:text-2xl font-bold text-white mb-2">Super Admin Login</h1>
-            <p className="text-slate-400">Access the admin dashboard</p>
+            <h1 className="text-xl sm:text-2xl font-bold text-ink mb-2">Super Admin Login</h1>
+            <p className="text-ink-2">Access the admin dashboard</p>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Email */}
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
+              <label className="block text-sm font-medium text-ink-1 mb-2">Email Address</label>
               <div className="relative">
-                <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
+                <Mail size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" />
                 <input
                   type="email"
                   name="email"
                   placeholder="Enter your email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full bg-slate-800/50 border border-slate-700 rounded-xl pl-11 pr-4 py-3 sm:py-3.5 text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
+                  className="w-full bg-surface-3/50 border border-hair rounded-xl pl-11 pr-4 py-3 sm:py-3.5 text-sm sm:text-base text-ink placeholder-ink-3 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
                 />
               </div>
             </div>
 
             {/* Password */}
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Password</label>
+              <label className="block text-sm font-medium text-ink-1 mb-2">Password</label>
               <div className="relative">
-                <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
+                <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   name="password"
                   placeholder="Enter your password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full bg-slate-800/50 border border-slate-700 rounded-xl pl-11 pr-12 py-3 sm:py-3.5 text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
+                  className="w-full bg-surface-3/50 border border-hair rounded-xl pl-11 pr-12 py-3 sm:py-3.5 text-sm sm:text-base text-ink placeholder-ink-3 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink-1 transition-colors"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -148,16 +148,16 @@ const AdminLogin = () => {
           {/* Employee Login Link */}
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-700"></div>
+              <div className="w-full border-t border-hair"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-4 bg-slate-900/80 text-slate-500">Are you an admin?</span>
+              <span className="px-4 bg-surface-2/80 text-ink-3">Are you an admin?</span>
             </div>
           </div>
 
           <a
             href="https://forexmt24.com/admin/login"
-            className="w-full flex items-center justify-center gap-2 py-3 sm:py-3.5 rounded-xl border border-blue-500/30 text-blue-400 font-medium hover:bg-blue-500/10 transition-all text-sm sm:text-base mb-4"
+            className="w-full flex items-center justify-center gap-2 py-3 sm:py-3.5 rounded-xl border border-brand-soft/30 text-brand-soft font-medium hover:bg-brand-soft/10 transition-all text-sm sm:text-base mb-4"
           >
             <UserCog size={18} />
             Admin Login
@@ -166,7 +166,7 @@ const AdminLogin = () => {
           {/* User Login Link */}
           <a
             href="https://forexmt24.com/user/login"
-            className="block w-full text-center py-3 sm:py-3.5 rounded-xl border border-slate-700 text-white font-medium hover:bg-slate-800/50 transition-all text-sm sm:text-base"
+            className="block w-full text-center py-3 sm:py-3.5 rounded-xl border border-hair text-ink font-medium hover:bg-surface-3/50 transition-all text-sm sm:text-base"
           >
             Go to User Login
           </a>
