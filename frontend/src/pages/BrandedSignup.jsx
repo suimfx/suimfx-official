@@ -177,7 +177,7 @@ const BrandedSignup = () => {
 
   if (brandLoading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen bg-dark-900 flex items-center justify-center">
         <div className="text-white">Loading...</div>
       </div>
     )
@@ -185,7 +185,7 @@ const BrandedSignup = () => {
 
   if (brandError) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center p-4">
+      <div className="min-h-screen bg-dark-900 flex items-center justify-center p-4">
         <div className="bg-dark-700 rounded-2xl p-8 w-full max-w-md border border-gray-800 text-center">
           <AlertCircle size={48} className="mx-auto text-red-500 mb-4" />
           <h1 className="text-xl font-semibold text-white mb-2">Invalid Link</h1>
@@ -202,7 +202,7 @@ const BrandedSignup = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-dark-900 flex items-center justify-center p-4 relative overflow-hidden">
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-r from-cyan-500/20 to-transparent rounded-full blur-3xl" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-gradient-to-l from-orange-500/20 via-purple-500/20 to-transparent rounded-full blur-3xl" />
 
