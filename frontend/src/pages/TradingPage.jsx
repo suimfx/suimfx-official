@@ -27,10 +27,12 @@ const HISTORY_PAGE_SIZE = 100
 
 const TradingPage = () => {
   const { branding } = useBranding()
-  // A broker can choose not to itemise its charges. Nothing about the amounts
-  // changes: the P&L in these tables is already net of commission and swap, so
-  // this drops the breakdown column, never the cost.
-  const showCharges = branding?.showCharges !== false
+  // Display only, one switch per kind of charge. The amounts never change:
+  // the P&L here is already net of commission and swap, so this decides whether
+  // the line is listed beside the number, not whether the cost was taken.
+  const charges = branding?.chargeVisibility || {}
+  const showCommission = charges.commission !== false
+  const showSwap = charges.swap !== false
 
 
   const navigate = useNavigate()
@@ -1336,9 +1338,13 @@ const TradingPage = () => {
 
     }
 
-    const headers = showCharges
-      ? ['Date', 'Symbol', 'Side', 'Quantity', 'Open Price', 'Close Price', 'Commission', 'Swap', 'P&L', 'Closed By']
-      : ['Date', 'Symbol', 'Side', 'Quantity', 'Open Price', 'Close Price', 'P&L', 'Closed By']
+    // The exported statement lists exactly the columns the screen listed.
+    const headers = [
+      'Date', 'Symbol', 'Side', 'Quantity', 'Open Price', 'Close Price',
+      ...(showCommission ? ['Commission'] : []),
+      ...(showSwap ? ['Swap'] : []),
+      'P&L', 'Closed By'
+    ]
 
     const rows = all.map(trade => [
 
@@ -3604,9 +3610,9 @@ const TradingPage = () => {
 
                     <th className="text-left py-2 px-3 font-normal">TP</th>
 
-                    {showCharges && <th className="text-left py-2 px-3 font-normal">Charges</th>}
+                    {showCommission && <th className="text-left py-2 px-3 font-normal">Charges</th>}
 
-                    {showCharges && <th className="text-left py-2 px-3 font-normal">Swap</th>}
+                    {showSwap && <th className="text-left py-2 px-3 font-normal">Swap</th>}
 
                     <th className="text-left py-2 px-3 font-normal">P/L</th>
 
@@ -3688,9 +3694,9 @@ const TradingPage = () => {
 
                           <td className={`py-2 px-3 text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>{trade.takeProfit ? formatPrice(trade.takeProfit) : '-'}</td>
 
-                          {showCharges && <td className={`py-2 px-3 text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>${trade.commission?.toFixed(2) || '0.00'}</td>}
+                          {showCommission && <td className={`py-2 px-3 text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>${trade.commission?.toFixed(2) || '0.00'}</td>}
 
-                          {showCharges && <td className={`py-2 px-3 text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>${trade.swap?.toFixed(2) || '0.00'}</td>}
+                          {showSwap && <td className={`py-2 px-3 text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>${trade.swap?.toFixed(2) || '0.00'}</td>}
 
                           <td className={`py-2 px-3 text-xs font-medium ${pnl >= 0 ? 'text-green-400' : 'text-red-400'}`}>
 
@@ -3898,9 +3904,9 @@ const TradingPage = () => {
 
                       <th className="text-left py-2 px-3 font-normal">Close</th>
 
-                      {showCharges && <th className="text-left py-2 px-3 font-normal">Charges</th>}
+                      {showCommission && <th className="text-left py-2 px-3 font-normal">Charges</th>}
 
-                      {showCharges && <th className="text-left py-2 px-3 font-normal">Swap</th>}
+                      {showSwap && <th className="text-left py-2 px-3 font-normal">Swap</th>}
 
                       <th className="text-left py-2 px-3 font-normal">P/L</th>
 
@@ -3956,9 +3962,9 @@ const TradingPage = () => {
 
                             <td className={`py-2 px-3 text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>{formatPrice(trade.closePrice)}</td>
 
-                            {showCharges && <td className={`py-2 px-3 text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>${trade.commission?.toFixed(2) || '0.00'}</td>}
+                            {showCommission && <td className={`py-2 px-3 text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>${trade.commission?.toFixed(2) || '0.00'}</td>}
 
-                            {showCharges && <td className={`py-2 px-3 text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>${trade.swap?.toFixed(2) || '0.00'}</td>}
+                            {showSwap && <td className={`py-2 px-3 text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>${trade.swap?.toFixed(2) || '0.00'}</td>}
 
                             <td className={`py-2 px-3 text-xs font-medium ${trade.realizedPnl >= 0 ? 'text-green-400' : 'text-red-400'}`}>
 

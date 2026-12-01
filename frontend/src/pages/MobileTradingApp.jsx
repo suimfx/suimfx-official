@@ -34,10 +34,13 @@ import { useBranding } from '../context/BrandingContext'
 
 const MobileTradingApp = () => {
   const { branding } = useBranding()
-  // A broker can choose not to itemise its charges. The amounts are unchanged
-  // either way: P&L here is already net of commission and swap, so this hides
-  // the line, never the cost.
-  const showCharges = branding?.showCharges !== false
+  // Display only, one switch per kind of charge. The amounts never change:
+  // the P&L here is already net of commission and swap, so this decides whether
+  // the line is listed beside the number, not whether the cost was taken.
+  const charges = branding?.chargeVisibility || {}
+  const showCommission = charges.commission !== false
+  const showSwap = charges.swap !== false
+  const showSpread = charges.spread !== false
 
 
   const navigate = useNavigate()
@@ -2124,7 +2127,7 @@ const MobileTradingApp = () => {
 
                           </div>
 
-                          {showCharges && (
+                          {showSwap && (
                           <div>
 
                             <p className="text-gray-500">Swap</p>
@@ -2134,7 +2137,7 @@ const MobileTradingApp = () => {
                           </div>
                           )}
 
-                          {showCharges && (
+                          {showCommission && (
                           <div>
 
                             <p className="text-gray-500">Commission</p>

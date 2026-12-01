@@ -47,10 +47,10 @@ const AdminForexCharges = () => {
   const [charges, setCharges] = useState([])
 
   const [loading, setLoading] = useState(true)
-  // Display only: whether this broker itemises commission and swap in its own
-  // users' trade views. The charge is applied either way.
-  const [showChargesToUsers, setShowChargesToUsers] = useState(true)
-  const [savingVisibility, setSavingVisibility] = useState(false)
+  // Display only, one flag per kind of charge: a broker may list commission and
+  // keep swap out of sight. The charge is applied either way.
+  const [chargeVisibility, setChargeVisibility] = useState({ commission: true, spread: true, swap: true })
+  const [savingVisibility, setSavingVisibility] = useState('')
 
   const [modalType, setModalType] = useState(null) // 'commission', 'spread', 'swap'
 
@@ -450,29 +450,58 @@ const AdminForexCharges = () => {
     try {
       const res = await fetch(`${API_URL}/charges/visibility`, { headers: getAuthHeaders() })
       const data = await res.json()
-      if (data.success) setShowChargesToUsers(data.showChargesToUsers !== false)
-    } catch (_) { /* leave it showing, which is the safe default */ }
+      if (data.success && data.chargeVisibility) setChargeVisibility(data.chargeVisibility)
+    } catch (_) { /* leave everything showing, which is the safe default */ }
   }
 
   useEffect(() => { loadChargeVisibility() }, [])
 
-  const toggleChargeVisibility = async () => {
-    const next = !showChargesToUsers
-    setSavingVisibility(true)
-    setShowChargesToUsers(next)           // optimistic, reverted below on failure
+  const toggleChargeVisibility = async (type) => {
+    const next = chargeVisibility[type] === false
+    setSavingVisibility(type)
+    setChargeVisibility(v => ({ ...v, [type]: next }))   // optimistic
     try {
       const res = await fetch(`${API_URL}/charges/visibility`, {
         method: 'PUT',
         headers: getAuthHeaders(),
-        body: JSON.stringify({ showChargesToUsers: next })
+        body: JSON.stringify({ type, value: next })
       })
       const data = await res.json()
       if (!res.ok || !data.success) throw new Error(data.message || 'Could not save')
+      if (data.chargeVisibility) setChargeVisibility(data.chargeVisibility)
     } catch (error) {
-      setShowChargesToUsers(!next)
+      setChargeVisibility(v => ({ ...v, [type]: !next }))
       alert(error.message || 'Could not save the setting')
     }
-    setSavingVisibility(false)
+    setSavingVisibility('')
+  }
+
+  /** The switch, bound to one kind of charge. Lives inside that kind's dialog,
+   *  which is where an admin is when they are deciding about it. */
+  const ChargeVisibilityRow = ({ type, label }) => {
+    const on = chargeVisibility[type] !== false
+    return (
+      <div className={`flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border-2 ${on ? 'border-green-500/50' : 'border-gray-500/50'}`}>
+        <div className="min-w-0">
+          <p className="text-white text-sm font-medium">Show {label} to users</p>
+          <p className="text-gray-500 text-xs mt-0.5">
+            {on
+              ? 'Listed on their trades'
+              : `Hidden from their trades. Still charged, and already inside their P&L.`}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => toggleChargeVisibility(type)}
+          disabled={savingVisibility === type}
+          className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
+            on ? 'bg-green-700 text-white hover:bg-green-800' : 'bg-gray-600 text-white hover:bg-gray-700'
+          }`}
+        >
+          {savingVisibility === type ? '...' : on ? 'ON' : 'OFF'}
+        </button>
+      </div>
+    )
   }
 
   return (
@@ -480,34 +509,6 @@ const AdminForexCharges = () => {
     <AdminLayout title="Forex Charges" subtitle="Manage trading fees and spreads">
 
       <div className="space-y-6">
-
-        {/* Whether users see the charge breakdown. Worth stating plainly on the
-            page that this changes presentation and not a single amount. */}
-        <div className={`p-4 rounded-xl bg-dark-800 border-2 ${showChargesToUsers ? 'border-green-500/50' : 'border-gray-500/50'}`}>
-          <div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <p className="text-white font-medium">Show charges to users</p>
-              <button
-                onClick={toggleChargeVisibility}
-                disabled={savingVisibility}
-                className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
-                  showChargesToUsers
-                    ? 'bg-green-700 text-white hover:bg-green-800'
-                    : 'bg-gray-600 text-white hover:bg-gray-700'
-                }`}
-              >
-                {savingVisibility ? 'Saving...' : showChargesToUsers ? 'ON' : 'OFF'}
-              </button>
-            </div>
-            <p className="text-gray-500 text-sm mt-0.5">
-              {showChargesToUsers
-                ? 'Users see Commission and Swap listed on their open trades and history.'
-                : 'The Commission and Swap lines are hidden from users. Charges are still applied exactly as configured, and are already included in the P&L and balance they see.'}
-            </p>
-          </div>
-        </div>
-
-        
 
         {/* COMMISSION SECTION */}
 
@@ -1117,31 +1118,7 @@ const AdminForexCharges = () => {
 
               
 
-              <div className={`flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border-2 ${showChargesToUsers ? 'border-green-500/50' : 'border-gray-500/50'}`}>
-
-                <div className="min-w-0">
-                  <p className="text-white text-sm font-medium">Show charges to users</p>
-                  <p className="text-gray-500 text-xs mt-0.5">
-                    {showChargesToUsers
-                      ? 'Listed on their trades'
-                      : 'Hidden from their trades. Still charged, and already inside their P&L.'}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={toggleChargeVisibility}
-                  disabled={savingVisibility}
-                  className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
-                    showChargesToUsers
-                      ? 'bg-green-700 text-white hover:bg-green-800'
-                      : 'bg-gray-600 text-white hover:bg-gray-700'
-                  }`}
-                >
-                  {savingVisibility ? '...' : showChargesToUsers ? 'ON' : 'OFF'}
-                </button>
-
-              </div>
+              <ChargeVisibilityRow type="commission" label="commission" />
 
               <div className="flex gap-3 pt-2">
 
@@ -1445,31 +1422,7 @@ const AdminForexCharges = () => {
 
               
 
-              <div className={`flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border-2 ${showChargesToUsers ? 'border-green-500/50' : 'border-gray-500/50'}`}>
-
-                <div className="min-w-0">
-                  <p className="text-white text-sm font-medium">Show charges to users</p>
-                  <p className="text-gray-500 text-xs mt-0.5">
-                    {showChargesToUsers
-                      ? 'Listed on their trades'
-                      : 'Hidden from their trades. Still charged, and already inside their P&L.'}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={toggleChargeVisibility}
-                  disabled={savingVisibility}
-                  className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
-                    showChargesToUsers
-                      ? 'bg-green-700 text-white hover:bg-green-800'
-                      : 'bg-gray-600 text-white hover:bg-gray-700'
-                  }`}
-                >
-                  {savingVisibility ? '...' : showChargesToUsers ? 'ON' : 'OFF'}
-                </button>
-
-              </div>
+              <ChargeVisibilityRow type="spread" label="spread" />
 
               <div className="flex gap-3 pt-2">
 
@@ -1767,31 +1720,7 @@ const AdminForexCharges = () => {
 
               
 
-              <div className={`flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border-2 ${showChargesToUsers ? 'border-green-500/50' : 'border-gray-500/50'}`}>
-
-                <div className="min-w-0">
-                  <p className="text-white text-sm font-medium">Show charges to users</p>
-                  <p className="text-gray-500 text-xs mt-0.5">
-                    {showChargesToUsers
-                      ? 'Listed on their trades'
-                      : 'Hidden from their trades. Still charged, and already inside their P&L.'}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={toggleChargeVisibility}
-                  disabled={savingVisibility}
-                  className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
-                    showChargesToUsers
-                      ? 'bg-green-700 text-white hover:bg-green-800'
-                      : 'bg-gray-600 text-white hover:bg-gray-700'
-                  }`}
-                >
-                  {savingVisibility ? '...' : showChargesToUsers ? 'ON' : 'OFF'}
-                </button>
-
-              </div>
+              <ChargeVisibilityRow type="swap" label="swap" />
 
               <div className="flex gap-3 pt-2">
 

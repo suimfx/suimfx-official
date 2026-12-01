@@ -49,9 +49,9 @@ async function fetchMyBrandingAsUser () {
       logo: b.logo ? `${API_BASE_URL}${b.logo}` : null,
       adminSlug: b.urlSlug || '',
       customDomain: b.customDomain || null,
-      // Display-only flag: whether this broker itemises commission and swap in
-      // the client's trade views. Defaults to showing them.
-      showCharges: b.showCharges !== false
+      // Display only: which charges this broker itemises in the client's trade
+      // views. Anything absent defaults to shown.
+      chargeVisibility: b.chargeVisibility || {}
     }
   } catch {
     return null
@@ -97,7 +97,7 @@ export const BrandingProvider = ({ children }) => {
           adminSlug: data.brand.urlSlug,
           adminId: data.brand.adminId,
           customDomain: data.brand.customDomain,
-          showCharges: data.brand.showCharges !== false
+          chargeVisibility: data.brand.chargeVisibility || {}
         }
         setBranding(brand)
         localStorage.setItem('adminSlug', brand.adminSlug)

@@ -419,7 +419,7 @@ router.get('/my-branding', async (req, res) => {
       return res.json({ success: true, branding: null })
     }
 
-    const admin = await Admin.findById(user.assignedAdmin).select('brandName logo urlSlug customDomain showChargesToUsers')
+    const admin = await Admin.findById(user.assignedAdmin).select('brandName logo urlSlug customDomain chargeVisibility')
     if (!admin) {
       return res.json({ success: true, branding: null })
     }
@@ -431,9 +431,13 @@ router.get('/my-branding', async (req, res) => {
         logo: admin.logo || '',
         urlSlug: admin.urlSlug || '',
         customDomain: admin.customDomain || null,
-        // Display-only: whether this broker itemises charges in the client's
+        // Display-only: which charges this broker itemises in the client's
         // trade views. The amounts are unaffected either way.
-        showCharges: admin.showChargesToUsers !== false
+        chargeVisibility: {
+          commission: admin.chargeVisibility?.commission !== false,
+          spread: admin.chargeVisibility?.spread !== false,
+          swap: admin.chargeVisibility?.swap !== false
+        }
       }
     })
   } catch (error) {

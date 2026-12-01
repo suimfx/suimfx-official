@@ -35,10 +35,12 @@ import { useBranding } from '../context/BrandingContext'
 
 const OrderBook = () => {
   const { branding } = useBranding()
-  // A broker can choose not to itemise its charges. The amounts are unchanged
-  // either way: P&L here is already net of commission and swap, so this hides
-  // the line, never the cost.
-  const showCharges = branding?.showCharges !== false
+  // Display only, one switch per kind of charge. The amounts never change:
+  // the P&L here is already net of commission and swap, so this decides whether
+  // the line is listed beside the number, not whether the cost was taken.
+  const charges = branding?.chargeVisibility || {}
+  const showCommission = charges.commission !== false
+  const showSwap = charges.swap !== false
 
   const navigate = useNavigate()
   const { isDarkMode, toggleDarkMode } = useTheme()
@@ -768,10 +770,8 @@ const OrderBook = () => {
                 ['Margin Used', detailTrade.marginUsed != null ? `$${Number(detailTrade.marginUsed).toFixed(2)}` : '-'],
                 // The charge is already inside the P&L shown above, so dropping
                 // these two rows removes the breakdown, not the cost.
-                ...(showCharges ? [
-                  ['Commission', `${Number(detailTrade.commission || 0).toFixed(2)}`],
-                  ['Swap', `${Number(detailTrade.swap || 0).toFixed(2)}`],
-                ] : []),
+                ...(showCommission ? [['Commission', `$${Number(detailTrade.commission || 0).toFixed(2)}`]] : []),
+                ...(showSwap ? [['Swap', `$${Number(detailTrade.swap || 0).toFixed(2)}`]] : []),
                 ['Opened', formatDate(detailTrade.openedAt)],
                 ['Closed', formatDate(detailTrade.closedAt)],
                 ['Closed By', detailTrade.closedBy || '-'],

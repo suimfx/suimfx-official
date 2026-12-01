@@ -94,41 +94,53 @@ router.get('/spreads', async (req, res) => {
   }
 })
 
-// GET /api/charges/visibility - Whether this broker itemises charges to its users
+const CHARGE_KINDS = ['commission', 'spread', 'swap']
+
+/** Absent means shown: a broker that has never touched this itemises everything. */
+const readVisibility = (admin) => Object.fromEntries(
+  CHARGE_KINDS.map(k => [k, admin?.chargeVisibility?.[k] !== false])
+)
+
+// GET /api/charges/visibility - Which charges this broker itemises to its users
 router.get('/visibility', verifyAdminToken, async (req, res) => {
   try {
     const Admin = (await import('../models/Admin.js')).default
-    const admin = await Admin.findById(req.admin?._id).select('showChargesToUsers').lean()
-    res.json({ success: true, showChargesToUsers: admin?.showChargesToUsers !== false })
+    const admin = await Admin.findById(req.admin?._id).select('chargeVisibility').lean()
+    res.json({ success: true, chargeVisibility: readVisibility(admin) })
   } catch (error) {
     res.status(500).json({ success: false, message: error.message })
   }
 })
 
-// PUT /api/charges/visibility - Turn the itemised charge lines on or off.
-// This is display only: the charge is applied either way, and every figure the
-// user sees is already net of it, so turning it off hides the breakdown rather
-// than the cost.
+// PUT /api/charges/visibility - Turn one kind of charge line on or off.
+// Display only: the charge is applied either way, and every figure the user
+// sees is already net of it, so this hides the breakdown rather than the cost.
 router.put('/visibility', verifyAdminToken, async (req, res) => {
   try {
-    const { showChargesToUsers } = req.body
-    if (typeof showChargesToUsers !== 'boolean') {
-      return res.status(400).json({ success: false, message: 'showChargesToUsers must be true or false' })
+    const { type, value } = req.body
+    if (!CHARGE_KINDS.includes(type)) {
+      return res.status(400).json({ success: false, message: `type must be one of ${CHARGE_KINDS.join(', ')}` })
     }
+    if (typeof value !== 'boolean') {
+      return res.status(400).json({ success: false, message: 'value must be true or false' })
+    }
+
     const Admin = (await import('../models/Admin.js')).default
     const admin = await Admin.findById(req.admin?._id)
     if (!admin) return res.status(404).json({ success: false, message: 'Admin not found' })
 
-    admin.showChargesToUsers = showChargesToUsers
+    // Assign through a fresh object: a nested default that was never written
+    // leaves the subdocument absent, and setting one key on it would be lost.
+    admin.chargeVisibility = { ...readVisibility(admin), [type]: value }
     await admin.save()
-    console.log(`[Charges] ${admin.email} set charge visibility to ${showChargesToUsers ? 'SHOWN' : 'HIDDEN'}`)
+    console.log(`[Charges] ${admin.email} set ${type} visibility to ${value ? 'SHOWN' : 'HIDDEN'}`)
 
     res.json({
       success: true,
-      showChargesToUsers,
-      message: showChargesToUsers
-        ? 'Users will see the commission and swap breakdown on their trades'
-        : 'The breakdown is hidden from users. Charges are still applied and are already included in the P&L they see.'
+      chargeVisibility: readVisibility(admin),
+      message: value
+        ? `Users will see ${type} listed on their trades`
+        : `${type} is hidden from users. It is still charged and is already included in the P&L they see.`
     })
   } catch (error) {
     res.status(500).json({ success: false, message: error.message })
