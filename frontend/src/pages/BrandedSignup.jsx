@@ -223,7 +223,7 @@ const BrandedSignup = () => {
         )}
 
         <div className="flex bg-dark-600 rounded-full p-1 w-fit mb-8">
-          <button className="px-6 py-2 rounded-full text-sm font-medium bg-dark-500 text-white">
+          <button className="px-6 py-2 rounded-full text-sm font-medium bg-brand text-white">
             Sign up
           </button>
           <Link

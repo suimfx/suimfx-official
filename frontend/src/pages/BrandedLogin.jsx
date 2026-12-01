@@ -199,7 +199,7 @@ const BrandedLogin = () => {
           </Link>
           <button
             onClick={() => setActiveTab('signin')}
-            className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === 'signin' ? 'bg-dark-500 text-white' : 'text-gray-400 hover:text-white'
+            className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${activeTab === 'signin' ? 'bg-brand text-white' : 'text-gray-400 hover:text-white'
               }`}
           >
             Sign in

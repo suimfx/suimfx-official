@@ -136,7 +136,7 @@ const Hero = () => {
                 <img
                   src={branding.logo}
                   alt={brandName}
-                  className="h-[2.8em] w-auto object-contain -my-[0.8em]"
+                  className="h-[2.2em] w-auto max-w-[9em] object-contain"
                 />
               </span>
             ) : (

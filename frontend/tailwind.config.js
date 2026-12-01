@@ -37,7 +37,7 @@ export default {
           800: 'var(--theme-bgSecondary, #111111)',
           700: 'var(--theme-bgCard, #1a1a1a)',
           600: 'var(--theme-bgHover, #222222)',
-          500: '#2a2a2a',
+          500: 'var(--theme-border, #2a2a2a)',
         },
         accent: {
           green: 'var(--theme-primary, #00d4aa)',
