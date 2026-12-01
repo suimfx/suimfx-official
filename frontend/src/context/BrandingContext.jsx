@@ -48,7 +48,10 @@ async function fetchMyBrandingAsUser () {
       brandName: b.brandName || '',
       logo: b.logo ? `${API_BASE_URL}${b.logo}` : null,
       adminSlug: b.urlSlug || '',
-      customDomain: b.customDomain || null
+      customDomain: b.customDomain || null,
+      // Display-only flag: whether this broker itemises commission and swap in
+      // the client's trade views. Defaults to showing them.
+      showCharges: b.showCharges !== false
     }
   } catch {
     return null
@@ -93,7 +96,8 @@ export const BrandingProvider = ({ children }) => {
           logo: data.brand.logo ? `${API_BASE_URL}${data.brand.logo}` : null,
           adminSlug: data.brand.urlSlug,
           adminId: data.brand.adminId,
-          customDomain: data.brand.customDomain
+          customDomain: data.brand.customDomain,
+          showCharges: data.brand.showCharges !== false
         }
         setBranding(brand)
         localStorage.setItem('adminSlug', brand.adminSlug)

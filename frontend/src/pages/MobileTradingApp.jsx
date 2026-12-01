@@ -28,10 +28,17 @@ import { API_URL } from '../config/api'
 
 import { requiresKycToTrade, isDemoTradingAccount } from '../utils/tradingKyc'
 import TradingViewChart from '../components/TradingViewChart'
+import { useBranding } from '../context/BrandingContext'
 
 
 
 const MobileTradingApp = () => {
+  const { branding } = useBranding()
+  // A broker can choose not to itemise its charges. The amounts are unchanged
+  // either way: P&L here is already net of commission and swap, so this hides
+  // the line, never the cost.
+  const showCharges = branding?.showCharges !== false
+
 
   const navigate = useNavigate()
 
@@ -2117,6 +2124,7 @@ const MobileTradingApp = () => {
 
                           </div>
 
+                          {showCharges && (
                           <div>
 
                             <p className="text-gray-500">Swap</p>
@@ -2124,7 +2132,9 @@ const MobileTradingApp = () => {
                             <p className="text-white">${(trade.swap || 0).toFixed(2)}</p>
 
                           </div>
+                          )}
 
+                          {showCharges && (
                           <div>
 
                             <p className="text-gray-500">Commission</p>
@@ -2132,6 +2142,7 @@ const MobileTradingApp = () => {
                             <p className="text-white">${(trade.commission || 0).toFixed(2)}</p>
 
                           </div>
+                          )}
 
                           <div>
 

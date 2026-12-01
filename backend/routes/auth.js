@@ -419,7 +419,7 @@ router.get('/my-branding', async (req, res) => {
       return res.json({ success: true, branding: null })
     }
 
-    const admin = await Admin.findById(user.assignedAdmin).select('brandName logo urlSlug customDomain')
+    const admin = await Admin.findById(user.assignedAdmin).select('brandName logo urlSlug customDomain showChargesToUsers')
     if (!admin) {
       return res.json({ success: true, branding: null })
     }
@@ -430,7 +430,10 @@ router.get('/my-branding', async (req, res) => {
         brandName: admin.brandName || '',
         logo: admin.logo || '',
         urlSlug: admin.urlSlug || '',
-        customDomain: admin.customDomain || null
+        customDomain: admin.customDomain || null,
+        // Display-only: whether this broker itemises charges in the client's
+        // trade views. The amounts are unaffected either way.
+        showCharges: admin.showChargesToUsers !== false
       }
     })
   } catch (error) {

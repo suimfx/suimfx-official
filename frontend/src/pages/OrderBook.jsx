@@ -31,8 +31,15 @@ import { useTheme } from '../context/ThemeContext'
 import { API_URL, API_BASE_URL } from '../config/api'
 import priceStreamService from '../services/priceStream'
 import suimfxLogo from '../assets/suimfxLogo.png'
+import { useBranding } from '../context/BrandingContext'
 
 const OrderBook = () => {
+  const { branding } = useBranding()
+  // A broker can choose not to itemise its charges. The amounts are unchanged
+  // either way: P&L here is already net of commission and swap, so this hides
+  // the line, never the cost.
+  const showCharges = branding?.showCharges !== false
+
   const navigate = useNavigate()
   const { isDarkMode, toggleDarkMode } = useTheme()
   const [logoImage, setLogoImage] = useState(suimfxLogo)
@@ -759,8 +766,12 @@ const OrderBook = () => {
                 ['Take Profit', (detailTrade.tp ?? detailTrade.takeProfit) || '-'],
                 ['Leverage', detailTrade.leverage ? `1:${detailTrade.leverage}` : '-'],
                 ['Margin Used', detailTrade.marginUsed != null ? `$${Number(detailTrade.marginUsed).toFixed(2)}` : '-'],
-                ['Commission', `$${Number(detailTrade.commission || 0).toFixed(2)}`],
-                ['Swap', `$${Number(detailTrade.swap || 0).toFixed(2)}`],
+                // The charge is already inside the P&L shown above, so dropping
+                // these two rows removes the breakdown, not the cost.
+                ...(showCharges ? [
+                  ['Commission', `${Number(detailTrade.commission || 0).toFixed(2)}`],
+                  ['Swap', `${Number(detailTrade.swap || 0).toFixed(2)}`],
+                ] : []),
                 ['Opened', formatDate(detailTrade.openedAt)],
                 ['Closed', formatDate(detailTrade.closedAt)],
                 ['Closed By', detailTrade.closedBy || '-'],

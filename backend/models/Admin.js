@@ -62,6 +62,17 @@ const adminSchema = new mongoose.Schema({
     max: 100
   },
   
+  // Whether this broker itemises its charges to its own users. OFF hides the
+  // commission and swap LINES from the client's trade views — it does not stop
+  // the charge or change a single figure: realizedPnl and floating P&L are
+  // already net of both, so the cost stays inside the P&L the user sees and
+  // their balance still reconciles. It is the difference between quoting a fee
+  // separately and quoting it inside the price, not between charging and not.
+  showChargesToUsers: {
+    type: Boolean,
+    default: true
+  },
+
   // Company/Brand Info for this admin
   brandName: {
     type: String,

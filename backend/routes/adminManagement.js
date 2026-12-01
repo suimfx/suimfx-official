@@ -1129,7 +1129,7 @@ router.get('/branding', async (req, res) => {
     const admin = await Admin.findOne({
       customDomain: { $in: domainVariants },
       status: 'ACTIVE'
-    }).select('brandName logo urlSlug customDomain _id')
+    }).select('brandName logo urlSlug customDomain showChargesToUsers _id')
 
     if (!admin) {
       return res.status(404).json({ success: false, message: 'No brand found for this domain' })
@@ -1142,7 +1142,9 @@ router.get('/branding', async (req, res) => {
         logo: admin.logo,
         urlSlug: admin.urlSlug,
         customDomain: admin.customDomain,
-        adminId: admin._id
+        adminId: admin._id,
+        // Display-only: whether this broker itemises charges to its users.
+        showCharges: admin.showChargesToUsers !== false
       }
     })
   } catch (error) {

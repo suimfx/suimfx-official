@@ -94,6 +94,47 @@ router.get('/spreads', async (req, res) => {
   }
 })
 
+// GET /api/charges/visibility - Whether this broker itemises charges to its users
+router.get('/visibility', verifyAdminToken, async (req, res) => {
+  try {
+    const Admin = (await import('../models/Admin.js')).default
+    const admin = await Admin.findById(req.admin?._id).select('showChargesToUsers').lean()
+    res.json({ success: true, showChargesToUsers: admin?.showChargesToUsers !== false })
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message })
+  }
+})
+
+// PUT /api/charges/visibility - Turn the itemised charge lines on or off.
+// This is display only: the charge is applied either way, and every figure the
+// user sees is already net of it, so turning it off hides the breakdown rather
+// than the cost.
+router.put('/visibility', verifyAdminToken, async (req, res) => {
+  try {
+    const { showChargesToUsers } = req.body
+    if (typeof showChargesToUsers !== 'boolean') {
+      return res.status(400).json({ success: false, message: 'showChargesToUsers must be true or false' })
+    }
+    const Admin = (await import('../models/Admin.js')).default
+    const admin = await Admin.findById(req.admin?._id)
+    if (!admin) return res.status(404).json({ success: false, message: 'Admin not found' })
+
+    admin.showChargesToUsers = showChargesToUsers
+    await admin.save()
+    console.log(`[Charges] ${admin.email} set charge visibility to ${showChargesToUsers ? 'SHOWN' : 'HIDDEN'}`)
+
+    res.json({
+      success: true,
+      showChargesToUsers,
+      message: showChargesToUsers
+        ? 'Users will see the commission and swap breakdown on their trades'
+        : 'The breakdown is hidden from users. Charges are still applied and are already included in the P&L they see.'
+    })
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message })
+  }
+})
+
 // GET /api/charges - Get all charges with optional filters
 router.get('/', verifyAdminToken, async (req, res) => {
   try {
