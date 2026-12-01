@@ -492,7 +492,7 @@ const AdminForexCharges = () => {
                 disabled={savingVisibility}
                 className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
                   showChargesToUsers
-                    ? 'bg-green-600 text-white hover:bg-green-700'
+                    ? 'bg-green-700 text-white hover:bg-green-800'
                     : 'bg-gray-600 text-white hover:bg-gray-700'
                 }`}
               >
@@ -1134,7 +1134,7 @@ const AdminForexCharges = () => {
                   disabled={savingVisibility}
                   className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
                     showChargesToUsers
-                      ? 'bg-green-600 text-white hover:bg-green-700'
+                      ? 'bg-green-700 text-white hover:bg-green-800'
                       : 'bg-gray-600 text-white hover:bg-gray-700'
                   }`}
                 >
@@ -1462,7 +1462,7 @@ const AdminForexCharges = () => {
                   disabled={savingVisibility}
                   className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
                     showChargesToUsers
-                      ? 'bg-green-600 text-white hover:bg-green-700'
+                      ? 'bg-green-700 text-white hover:bg-green-800'
                       : 'bg-gray-600 text-white hover:bg-gray-700'
                   }`}
                 >
@@ -1784,7 +1784,7 @@ const AdminForexCharges = () => {
                   disabled={savingVisibility}
                   className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
                     showChargesToUsers
-                      ? 'bg-green-600 text-white hover:bg-green-700'
+                      ? 'bg-green-700 text-white hover:bg-green-800'
                       : 'bg-gray-600 text-white hover:bg-gray-700'
                   }`}
                 >
