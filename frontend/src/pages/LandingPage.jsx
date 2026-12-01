@@ -129,10 +129,14 @@ const Hero = () => {
             {branding?.logo ? (
               <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                 <span className="bg-gradient-to-r from-brand to-brand-2 bg-clip-text text-transparent">With</span>
+                {/* Brokers upload square logos whose wordmark is a thin band in
+                    the middle, so a box matched to the text renders a mark half
+                    its height. Oversize the box and pull the transparent margin
+                    back in, which costs nothing because that space is empty. */}
                 <img
                   src={branding.logo}
                   alt={brandName}
-                  className="h-[1.3em] w-auto object-contain"
+                  className="h-[2.8em] w-auto object-contain -my-[0.8em]"
                 />
               </span>
             ) : (
