@@ -162,13 +162,16 @@ const Hero = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 max-w-4xl mx-auto">
             {[
               { value: '100+', label: 'Trading Instruments' },
-              { value: '0.0', label: 'Pips Spread From' },
+              // The headline spread is the best case on the tightest pairs, not
+              // a rate every account gets, so it carries the qualifier.
+              { value: '0.0', label: 'Pips Spread From', note: '*T&C apply' },
               { value: '1:500', label: 'Max Leverage' },
-              { value: '24/5', label: 'Market Access' },
+              { value: '24/7', label: 'Market Access' },
             ].map((stat, i) => (
               <div key={i} className="text-center p-4 rounded-2xl bg-surface-3/30 border border-hair/50">
                 <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-ink mb-1">{stat.value}</div>
                 <div className="text-sm text-ink-2">{stat.label}</div>
+                {stat.note && <div className="text-[10px] leading-tight text-ink-3 mt-1">{stat.note}</div>}
               </div>
             ))}
           </div>
