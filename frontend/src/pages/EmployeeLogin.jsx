@@ -164,9 +164,17 @@ const EmployeeLogin = () => {
             </div>
 
             {/* Error */}
+            {/* Set by the session guard, so an admin who was bounced out knows
+                why they are here instead of assuming the panel broke. */}
+            {!error && new URLSearchParams(window.location.search).get('expired') && (
+              <div className="bg-brand-soft/10 border border-brand-soft/20 rounded-lg p-3">
+                <p className="text-brand-soft text-sm">Your session expired. Please sign in again.</p>
+              </div>
+            )}
+
             {error && (
-              <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3">
-                <p className="text-red-400 text-sm">{error}</p>
+              <div className="bg-danger/10 border border-danger/20 rounded-lg p-3">
+                <p className="text-danger text-sm">{error}</p>
               </div>
             )}
 

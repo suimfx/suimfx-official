@@ -1,11 +1,14 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { consumeWlSessionHandoff } from './utils/wlSessionHandoff.js'
+import { installAdminSessionGuard } from './utils/adminSessionGuard.js'
 import App from './App.jsx'
 import './index.css'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 
 consumeWlSessionHandoff()
+// Before render, so a screen that fires its first request on mount is covered.
+installAdminSessionGuard()
 
 // Register service worker for PWA (production only — avoids dev cache issues)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
