@@ -189,10 +189,10 @@ const Markets = () => {
   const markets = [
     { name: 'Forex', pairs: '50+ Pairs', description: 'Trade major, minor, and exotic currency pairs with tight spreads', icon: '💱' },
     { name: 'Stocks', pairs: '100+ Stocks', description: 'Access global equities from US, EU, and Asian markets', icon: '📈' },
-    { name: 'Commodities', pairs: '20+ Assets', description: 'Trade gold, silver, oil, and other popular commodities', icon: '🥇' },
-    { name: 'Crypto', pairs: '30+ Coins', description: 'Bitcoin, Ethereum, and other top cryptocurrencies', icon: '₿' },
+    { name: 'Commodities', pairs: '5+ Assets', description: 'Trade gold, silver, oil, and other popular commodities', icon: '🥇' },
+    { name: 'Crypto', pairs: '5+ Coins', description: 'Bitcoin, Ethereum, and other top cryptocurrencies', icon: '₿' },
     { name: 'Indices', pairs: '15+ Indices', description: 'Trade major global indices like S&P 500, NASDAQ, DAX', icon: '📊' },
-    { name: 'Metals', pairs: '10+ Metals', description: 'Precious metals including gold, silver, platinum', icon: '⚡' },
+    { name: 'Metals', pairs: '2+ Metals', description: 'Precious metals including gold, silver, platinum', icon: '⚡' },
   ]
 
   return (
