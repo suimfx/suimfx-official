@@ -502,7 +502,7 @@ const AdminBookManagement = () => {
                 : statusError
                   ? 'Hedging Status Unknown'
                   : aBookAvailable
-                    ? 'Hedging Connected'
+                    ? 'LP Connected'
                     : 'No Hedging Venue'}
             </p>
             <p className="text-gray-500 text-sm">
