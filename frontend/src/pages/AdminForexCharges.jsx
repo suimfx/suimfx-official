@@ -483,17 +483,17 @@ const AdminForexCharges = () => {
 
         {/* Whether users see the charge breakdown. Worth stating plainly on the
             page that this changes presentation and not a single amount. */}
-        <div className="p-4 rounded-xl bg-dark-800 border border-gray-800">
+        <div className={`p-4 rounded-xl bg-dark-800 border-2 ${showChargesToUsers ? 'border-green-500/50' : 'border-gray-500/50'}`}>
           <div>
             <div className="flex items-center gap-3 flex-wrap">
               <p className="text-white font-medium">Show charges to users</p>
               <button
                 onClick={toggleChargeVisibility}
                 disabled={savingVisibility}
-                className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 ${
+                className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
                   showChargesToUsers
-                    ? 'bg-green-500/20 text-green-400 border border-green-500/40 hover:bg-green-500/30'
-                    : 'bg-gray-500/20 text-gray-300 border border-gray-500/40 hover:bg-gray-500/30'
+                    ? 'bg-green-600 text-white hover:bg-green-700'
+                    : 'bg-gray-600 text-white hover:bg-gray-700'
                 }`}
               >
                 {savingVisibility ? 'Saving...' : showChargesToUsers ? 'ON' : 'OFF'}
@@ -1117,7 +1117,7 @@ const AdminForexCharges = () => {
 
               
 
-              <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border border-gray-700">
+              <div className={`flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border-2 ${showChargesToUsers ? 'border-green-500/50' : 'border-gray-500/50'}`}>
 
                 <div className="min-w-0">
                   <p className="text-white text-sm font-medium">Show charges to users</p>
@@ -1132,10 +1132,10 @@ const AdminForexCharges = () => {
                   type="button"
                   onClick={toggleChargeVisibility}
                   disabled={savingVisibility}
-                  className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 ${
+                  className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
                     showChargesToUsers
-                      ? 'bg-green-500/20 text-green-400 border border-green-500/40 hover:bg-green-500/30'
-                      : 'bg-gray-500/20 text-gray-300 border border-gray-500/40 hover:bg-gray-500/30'
+                      ? 'bg-green-600 text-white hover:bg-green-700'
+                      : 'bg-gray-600 text-white hover:bg-gray-700'
                   }`}
                 >
                   {savingVisibility ? '...' : showChargesToUsers ? 'ON' : 'OFF'}
@@ -1445,7 +1445,7 @@ const AdminForexCharges = () => {
 
               
 
-              <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border border-gray-700">
+              <div className={`flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border-2 ${showChargesToUsers ? 'border-green-500/50' : 'border-gray-500/50'}`}>
 
                 <div className="min-w-0">
                   <p className="text-white text-sm font-medium">Show charges to users</p>
@@ -1460,10 +1460,10 @@ const AdminForexCharges = () => {
                   type="button"
                   onClick={toggleChargeVisibility}
                   disabled={savingVisibility}
-                  className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 ${
+                  className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
                     showChargesToUsers
-                      ? 'bg-green-500/20 text-green-400 border border-green-500/40 hover:bg-green-500/30'
-                      : 'bg-gray-500/20 text-gray-300 border border-gray-500/40 hover:bg-gray-500/30'
+                      ? 'bg-green-600 text-white hover:bg-green-700'
+                      : 'bg-gray-600 text-white hover:bg-gray-700'
                   }`}
                 >
                   {savingVisibility ? '...' : showChargesToUsers ? 'ON' : 'OFF'}
@@ -1767,7 +1767,7 @@ const AdminForexCharges = () => {
 
               
 
-              <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border border-gray-700">
+              <div className={`flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border-2 ${showChargesToUsers ? 'border-green-500/50' : 'border-gray-500/50'}`}>
 
                 <div className="min-w-0">
                   <p className="text-white text-sm font-medium">Show charges to users</p>
@@ -1782,10 +1782,10 @@ const AdminForexCharges = () => {
                   type="button"
                   onClick={toggleChargeVisibility}
                   disabled={savingVisibility}
-                  className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 ${
+                  className={`shrink-0 px-6 py-2 rounded-full text-sm font-bold tracking-wide shadow-md transition-colors disabled:opacity-50 ${
                     showChargesToUsers
-                      ? 'bg-green-500/20 text-green-400 border border-green-500/40 hover:bg-green-500/30'
-                      : 'bg-gray-500/20 text-gray-300 border border-gray-500/40 hover:bg-gray-500/30'
+                      ? 'bg-green-600 text-white hover:bg-green-700'
+                      : 'bg-gray-600 text-white hover:bg-gray-700'
                   }`}
                 >
                   {savingVisibility ? '...' : showChargesToUsers ? 'ON' : 'OFF'}
