@@ -116,6 +116,10 @@ const AdminBookManagement = () => {
   // switch while MT5 was live and taking the trades.
   const [aBookAvailable, setABookAvailable] = useState(false)
   const [venueNote, setVenueNote] = useState('')
+  // A check that never came back is not the same as a venue that is down. The
+  // page used to treat both as "no venue" and go red, so a restart or a dropped
+  // request accused the platform of running unhedged when it was fine.
+  const [statusError, setStatusError] = useState('')
   // A failed switch used to revert the toggle with nothing but a console line,
   // so a dead API host looked exactly like "the button does nothing".
   const [actionError, setActionError] = useState('')
@@ -150,7 +154,9 @@ const AdminBookManagement = () => {
       const res = await fetch(`${API_URL}/book-management/lp-status`, {
         headers: getAuthHeaders()
       })
+      if (!res.ok) throw new Error(`Status check returned ${res.status}`)
       const data = await res.json()
+      setStatusError('')
       setLpConnected(data.connected === true)
       setABookAvailable(data.aBookAvailable === true)
       setVenueNote(
@@ -162,8 +168,9 @@ const AdminBookManagement = () => {
       )
     } catch (error) {
       console.error('Error checking LP status:', error)
-      setLpConnected(false)
-      setABookAvailable(false)
+      // Leave aBookAvailable alone: say the check failed rather than claim
+      // there is no venue, which is a different and much more alarming thing.
+      setStatusError(error?.message || 'Could not reach the server')
       setVenueNote('')
     }
     setCheckingLpStatus(false)
@@ -472,25 +479,37 @@ const AdminBookManagement = () => {
       <div className={`p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
         checkingLpStatus
           ? 'bg-yellow-500/10 border border-yellow-500/30'
-          : aBookAvailable
-            ? 'bg-green-500/10 border border-green-500/30'
-            : 'bg-red-500/10 border border-red-500/30'
+          : statusError
+            ? 'bg-gray-500/10 border border-gray-500/30'
+            : aBookAvailable
+              ? 'bg-green-500/10 border border-green-500/30'
+              : 'bg-red-500/10 border border-red-500/30'
       }`}>
         <div className="flex items-center gap-3">
           {checkingLpStatus ? (
             <RefreshCw size={20} className="text-yellow-500 animate-spin" />
+          ) : statusError ? (
+            <Info size={20} className="text-gray-400" />
           ) : aBookAvailable ? (
             <CheckCircle size={20} className="text-green-500" />
           ) : (
             <XCircle size={20} className="text-red-500" />
           )}
           <div>
-            <p className={`font-medium ${checkingLpStatus ? 'text-yellow-400' : aBookAvailable ? 'text-green-400' : 'text-red-400'}`}>
-              {checkingLpStatus ? 'Checking Hedging Venue...' : aBookAvailable ? 'Hedging Connected' : 'No Hedging Venue'}
+            <p className={`font-medium ${checkingLpStatus ? 'text-yellow-400' : statusError ? 'text-gray-300' : aBookAvailable ? 'text-green-400' : 'text-red-400'}`}>
+              {checkingLpStatus
+                ? 'Checking Hedging Venue...'
+                : statusError
+                  ? 'Hedging Status Unknown'
+                  : aBookAvailable
+                    ? 'Hedging Connected'
+                    : 'No Hedging Venue'}
             </p>
             <p className="text-gray-500 text-sm">
               {checkingLpStatus ? (
                 'Verifying where A-Book trades can be routed'
+              ) : statusError ? (
+                <>Could not check just now ({statusError}). Press <strong className="text-gray-400">Check Status</strong> to try again.</>
               ) : aBookAvailable ? (
                 <>A-Book trades route through <strong className="text-gray-400">{venueNote}</strong> automatically.</>
               ) : (
