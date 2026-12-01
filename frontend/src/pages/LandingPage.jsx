@@ -121,9 +121,25 @@ const Hero = () => {
           {/* Main Heading */}
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-ink leading-tight mb-6">
             Trade Smarter
-            <span className="block bg-gradient-to-r from-brand to-brand-2 bg-clip-text text-transparent">
-              With {brandName}
-            </span>
+            {/* A broker's wordmark is its own lettering, so spelling the name
+                out in the heading font got it wrong twice over. Show the mark
+                where the tenant has one; the platform's own landing has no
+                tenant branding and keeps the words. Height in em so the logo
+                tracks the heading across every breakpoint. */}
+            {branding?.logo ? (
+              <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+                <span className="bg-gradient-to-r from-brand to-brand-2 bg-clip-text text-transparent">With</span>
+                <img
+                  src={branding.logo}
+                  alt={brandName}
+                  className="h-[1.3em] w-auto object-contain"
+                />
+              </span>
+            ) : (
+              <span className="block bg-gradient-to-r from-brand to-brand-2 bg-clip-text text-transparent">
+                With {brandName}
+              </span>
+            )}
             Your Gateway to Global Markets
           </h1>
 
