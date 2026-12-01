@@ -1117,6 +1117,32 @@ const AdminForexCharges = () => {
 
               
 
+              <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border border-gray-700">
+
+                <div className="min-w-0">
+                  <p className="text-white text-sm font-medium">Show charges to users</p>
+                  <p className="text-gray-500 text-xs mt-0.5">
+                    {showChargesToUsers
+                      ? 'Listed on their trades'
+                      : 'Hidden from their trades. Still charged, and already inside their P&L.'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={toggleChargeVisibility}
+                  disabled={savingVisibility}
+                  className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 ${
+                    showChargesToUsers
+                      ? 'bg-green-500/20 text-green-400 border border-green-500/40 hover:bg-green-500/30'
+                      : 'bg-gray-500/20 text-gray-300 border border-gray-500/40 hover:bg-gray-500/30'
+                  }`}
+                >
+                  {savingVisibility ? '...' : showChargesToUsers ? 'ON' : 'OFF'}
+                </button>
+
+              </div>
+
               <div className="flex gap-3 pt-2">
 
                 <button onClick={() => setModalType(null)} className="flex-1 py-2 bg-dark-700 hover:bg-dark-600 text-white rounded-lg text-sm">Cancel</button>
@@ -1419,6 +1445,32 @@ const AdminForexCharges = () => {
 
               
 
+              <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border border-gray-700">
+
+                <div className="min-w-0">
+                  <p className="text-white text-sm font-medium">Show charges to users</p>
+                  <p className="text-gray-500 text-xs mt-0.5">
+                    {showChargesToUsers
+                      ? 'Listed on their trades'
+                      : 'Hidden from their trades. Still charged, and already inside their P&L.'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={toggleChargeVisibility}
+                  disabled={savingVisibility}
+                  className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 ${
+                    showChargesToUsers
+                      ? 'bg-green-500/20 text-green-400 border border-green-500/40 hover:bg-green-500/30'
+                      : 'bg-gray-500/20 text-gray-300 border border-gray-500/40 hover:bg-gray-500/30'
+                  }`}
+                >
+                  {savingVisibility ? '...' : showChargesToUsers ? 'ON' : 'OFF'}
+                </button>
+
+              </div>
+
               <div className="flex gap-3 pt-2">
 
                 <button onClick={() => setModalType(null)} className="flex-1 py-2 bg-dark-700 hover:bg-dark-600 text-white rounded-lg text-sm">Cancel</button>
@@ -1714,6 +1766,32 @@ const AdminForexCharges = () => {
               <p className="text-gray-500 text-xs">Overnight fees charged for holding positions (negative = charge, positive = credit)</p>
 
               
+
+              <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-dark-700 border border-gray-700">
+
+                <div className="min-w-0">
+                  <p className="text-white text-sm font-medium">Show charges to users</p>
+                  <p className="text-gray-500 text-xs mt-0.5">
+                    {showChargesToUsers
+                      ? 'Listed on their trades'
+                      : 'Hidden from their trades. Still charged, and already inside their P&L.'}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={toggleChargeVisibility}
+                  disabled={savingVisibility}
+                  className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 ${
+                    showChargesToUsers
+                      ? 'bg-green-500/20 text-green-400 border border-green-500/40 hover:bg-green-500/30'
+                      : 'bg-gray-500/20 text-gray-300 border border-gray-500/40 hover:bg-gray-500/30'
+                  }`}
+                >
+                  {savingVisibility ? '...' : showChargesToUsers ? 'ON' : 'OFF'}
+                </button>
+
+              </div>
 
               <div className="flex gap-3 pt-2">
 
