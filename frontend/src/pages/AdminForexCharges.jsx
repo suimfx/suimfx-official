@@ -483,26 +483,28 @@ const AdminForexCharges = () => {
 
         {/* Whether users see the charge breakdown. Worth stating plainly on the
             page that this changes presentation and not a single amount. */}
-        <div className="p-4 rounded-xl bg-dark-800 border border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-xl bg-dark-800 border border-gray-800">
           <div>
-            <p className="text-white font-medium">Show charges to users</p>
+            <div className="flex items-center gap-3 flex-wrap">
+              <p className="text-white font-medium">Show charges to users</p>
+              <button
+                onClick={toggleChargeVisibility}
+                disabled={savingVisibility}
+                className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-semibold transition-colors disabled:opacity-50 ${
+                  showChargesToUsers
+                    ? 'bg-green-500/20 text-green-400 border border-green-500/40 hover:bg-green-500/30'
+                    : 'bg-gray-500/20 text-gray-300 border border-gray-500/40 hover:bg-gray-500/30'
+                }`}
+              >
+                {savingVisibility ? 'Saving...' : showChargesToUsers ? 'ON' : 'OFF'}
+              </button>
+            </div>
             <p className="text-gray-500 text-sm mt-0.5">
               {showChargesToUsers
                 ? 'Users see Commission and Swap listed on their open trades and history.'
                 : 'The Commission and Swap lines are hidden from users. Charges are still applied exactly as configured, and are already included in the P&L and balance they see.'}
             </p>
           </div>
-          <button
-            onClick={toggleChargeVisibility}
-            disabled={savingVisibility}
-            className={`shrink-0 px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 ${
-              showChargesToUsers
-                ? 'bg-green-500/20 text-green-400 border border-green-500/30 hover:bg-green-500/30'
-                : 'bg-gray-500/20 text-gray-300 border border-gray-500/30 hover:bg-gray-500/30'
-            }`}
-          >
-            {savingVisibility ? 'Saving...' : showChargesToUsers ? 'ON' : 'OFF'}
-          </button>
         </div>
 
         
