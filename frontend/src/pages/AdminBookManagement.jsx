@@ -463,32 +463,39 @@ const AdminBookManagement = () => {
 
   const renderBookManagement = () => (
     <div className="space-y-6">
-      {/* LP Connection Status Banner */}
+      {/* A-Book hedging status. This reports whether a venue can take the
+          hedge at all, not whether Corecen specifically answered: MT5 is the
+          other venue and is usually the live one, so keying the headline on
+          Corecen alone showed a red "LP Not Connected" on a platform that was
+          hedging through MT5 perfectly well. The venue is named rather than
+          implied, because which one took a trade decides where to reconcile it. */}
       <div className={`p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
-        checkingLpStatus 
-          ? 'bg-yellow-500/10 border border-yellow-500/30' 
-          : lpConnected 
-            ? 'bg-green-500/10 border border-green-500/30' 
+        checkingLpStatus
+          ? 'bg-yellow-500/10 border border-yellow-500/30'
+          : aBookAvailable
+            ? 'bg-green-500/10 border border-green-500/30'
             : 'bg-red-500/10 border border-red-500/30'
       }`}>
         <div className="flex items-center gap-3">
           {checkingLpStatus ? (
             <RefreshCw size={20} className="text-yellow-500 animate-spin" />
-          ) : lpConnected ? (
+          ) : aBookAvailable ? (
             <CheckCircle size={20} className="text-green-500" />
           ) : (
             <XCircle size={20} className="text-red-500" />
           )}
           <div>
-            <p className={`font-medium ${checkingLpStatus ? 'text-yellow-400' : lpConnected ? 'text-green-400' : 'text-red-400'}`}>
-              {checkingLpStatus ? 'Checking LP Connection...' : lpConnected ? 'LP Connected' : 'LP Not Connected'}
+            <p className={`font-medium ${checkingLpStatus ? 'text-yellow-400' : aBookAvailable ? 'text-green-400' : 'text-red-400'}`}>
+              {checkingLpStatus ? 'Checking Hedging Venue...' : aBookAvailable ? 'Hedging Connected' : 'No Hedging Venue'}
             </p>
             <p className="text-gray-500 text-sm">
-              {checkingLpStatus 
-                ? 'Verifying connection to Liquidity Provider' 
-                : lpConnected 
-                  ? 'A-Book trades will be routed to LP automatically' 
-                  : 'Configure LP settings below to enable A-Book routing'}
+              {checkingLpStatus ? (
+                'Verifying where A-Book trades can be routed'
+              ) : aBookAvailable ? (
+                <>A-Book trades route through <strong className="text-gray-400">{venueNote}</strong> automatically.</>
+              ) : (
+                'You can still assign A-Book and B-Book, but A-Book trades stay unhedged until Corecen LP is reachable or an MT5 account is active.'
+              )}
             </p>
           </div>
         </div>
@@ -502,6 +509,7 @@ const AdminBookManagement = () => {
         </button>
       </div>
 
+
       {actionError && (
         <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 flex items-start gap-3">
           <Info size={18} className="text-red-400 flex-shrink-0 mt-0.5" />
@@ -512,25 +520,6 @@ const AdminBookManagement = () => {
           >
             Dismiss
           </button>
-        </div>
-      )}
-
-      {/* A-Book venue notice. Corecen down is only blocking when MT5 is down too. */}
-      {!checkingLpStatus && !lpConnected && aBookAvailable && (
-        <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/30 flex items-center gap-3">
-          <Info size={18} className="text-blue-400 flex-shrink-0" />
-          <p className="text-blue-300 text-sm">
-            Corecen LP is unreachable, so A-Book trades are hedging through <strong>{venueNote}</strong>. Book assignment still works.
-          </p>
-        </div>
-      )}
-
-      {!checkingLpStatus && !aBookAvailable && (
-        <div className="p-3 rounded-lg bg-orange-500/10 border border-orange-500/30 flex items-center gap-3">
-          <Info size={18} className="text-orange-500 flex-shrink-0" />
-          <p className="text-orange-400 text-sm">
-            <strong>Heads up:</strong> No hedging venue is reachable right now. You can still assign A-Book and B-Book, but A-Book trades will stay unhedged until Corecen LP is reachable or MT5 is enabled with an active account.
-          </p>
         </div>
       )}
 
