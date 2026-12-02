@@ -91,8 +91,7 @@ const BrandedLogin = () => {
       const data = await res.json()
       if (data.success) {
         setBrandInfo(data.brand)
-        localStorage.setItem('adminSlug', slug)
-        localStorage.setItem('adminId', data.brand.adminId)
+        // Deliberately not stored — see BrandedSignup.
       } else {
         setBrandError(data.message || 'Brand not found')
       }

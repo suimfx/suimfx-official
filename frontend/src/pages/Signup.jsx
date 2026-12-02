@@ -164,7 +164,7 @@ const Signup = () => {
       const res = await fetch(`${API_URL}/auth/send-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: formData.email, firstName: formData.firstName, adminSlug: localStorage.getItem('adminSlug') || undefined, referralCode: referralCode || undefined })
+        body: JSON.stringify({ email: formData.email, firstName: formData.firstName, referralCode: referralCode || undefined })
       })
       const data = await res.json()
 
@@ -240,7 +240,7 @@ const Signup = () => {
         const res = await fetch(`${API_URL}/auth/send-otp`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: formData.email, firstName: formData.firstName, adminSlug: localStorage.getItem('adminSlug') || undefined, referralCode: referralCode || undefined })
+          body: JSON.stringify({ email: formData.email, firstName: formData.firstName, referralCode: referralCode || undefined })
         })
         const data = await res.json()
 
@@ -254,13 +254,14 @@ const Signup = () => {
         return
       }
 
-      // Create account (OTP verified or not required)
-      const adminSlug = localStorage.getItem('adminSlug') || undefined
+      // Create account (OTP verified or not required).
+      // No adminSlug: this is the platform's own signup. A broker's signup goes
+      // through BrandedSignup, which takes the slug from the URL, and a broker's
+      // own domain is resolved server-side from the host.
       const signupData = {
         ...formData,
         referralCode: referralCode || undefined,
-        otpVerified: otpVerified,
-        adminSlug
+        otpVerified: otpVerified
       }
 
       const response = await signup(signupData)

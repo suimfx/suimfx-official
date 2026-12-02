@@ -70,8 +70,8 @@ const BrandedSignup = () => {
       const data = await res.json()
       if (data.success) {
         setBrandInfo(data.brand)
-        localStorage.setItem('adminSlug', slug)
-        localStorage.setItem('adminId', data.brand.adminId)
+        // Deliberately not stored: attribution travels with the request that
+        // needs it, never in storage that outlives the visit.
       } else {
         setBrandError(data.message || 'Brand not found')
       }

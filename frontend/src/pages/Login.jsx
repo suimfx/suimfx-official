@@ -87,8 +87,7 @@ const Login = () => {
     setError('')
 
     try {
-      const adminSlug = localStorage.getItem('adminSlug') || undefined
-      const response = await login({ ...formData, adminSlug })
+      const response = await login(formData)
       localStorage.setItem('token', response.token)
       localStorage.setItem('user', JSON.stringify(response.user))
       if (response.user.adminBranding && response.user.adminBranding.logo) {

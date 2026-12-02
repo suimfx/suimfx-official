@@ -100,8 +100,8 @@ export const BrandingProvider = ({ children }) => {
           chargeVisibility: data.brand.chargeVisibility || {}
         }
         setBranding(brand)
-        localStorage.setItem('adminSlug', brand.adminSlug)
-        localStorage.setItem('adminId', brand.adminId)
+        // Not stored: the brand is resolved from the host on every load, and
+        // a copy in storage only survives to mislead a later visit.
       } else if (isPlatformHost(hostname)) {
         const mb = await fetchMyBrandingAsUser()
         setBranding(mb || null)
