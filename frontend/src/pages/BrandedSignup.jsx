@@ -214,7 +214,7 @@ const BrandedSignup = () => {
         {(brandInfo?.logo || brandInfo?.brandName) && (
           <div className="text-center mb-6">
             {brandInfo.logo && (
-              <img src={`${API_BASE_URL}${brandInfo.logo}`} alt={brandInfo.brandName || 'Logo'} className="h-14 mx-auto mb-2 object-contain" />
+              <img src={`${API_BASE_URL}${brandInfo.logo}`} alt={brandInfo.brandName || 'Logo'} className="h-24 sm:h-28 max-w-[240px] mx-auto mb-2 object-contain" />
             )}
             {brandInfo.brandName && (
               <h2 className="text-accent-green text-lg font-bold">{brandInfo.brandName}</h2>
