@@ -235,7 +235,7 @@ const Features = () => {
     { icon: Shield, title: 'Secure Trading', description: 'Bank-level security with encrypted transactions and segregated accounts.' },
     { icon: BarChart3, title: 'Advanced Charts', description: 'Professional charting tools with 50+ indicators and drawing tools.' },
     { icon: Zap, title: 'Tight Spreads', description: 'Competitive spreads starting from 0.0 pips on major pairs.' },
-    { icon: Smartphone, title: 'Mobile Trading', description: 'Trade anywhere with our powerful iOS and Android mobile apps.' },
+    { icon: Smartphone, title: 'Mobile Trading', description: 'Trade anywhere from your phone, with the app installed straight from your browser.' },
     { icon: Headphones, title: '24/5 Support', description: 'Expert customer support available around the clock during market hours.' },
   ]
 
@@ -331,63 +331,73 @@ const AccountTypes = () => {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-          {/* Standard Account */}
-          <div className="p-6 md:p-8 rounded-2xl bg-surface-2/50 border border-hair-soft hover:border-brand-soft/50 transition-all">
-            <h3 className="text-xl font-bold text-ink mb-2">Standard</h3>
-            <p className="text-ink-2 text-sm mb-4">Perfect for beginners</p>
-            <div className="text-3xl font-bold text-ink mb-6">$100 <span className="text-sm font-normal text-ink-2">min deposit</span></div>
-            <ul className="space-y-3 mb-8">
-              {['Spreads from 1.0 pips', 'Leverage up to 1:200', 'All instruments', 'Basic support', 'No commission'].map((item, i) => (
-                <li key={i} className="flex items-center gap-2 text-ink-1 text-sm">
-                  <CheckCircle2 className="w-4 h-4 text-brand-soft flex-shrink-0" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <a href={signupUrl} className="block w-full py-3 text-center font-semibold text-ink border border-hair-strong rounded-xl hover:bg-surface-3 transition-all">
-              Open Account
-            </a>
-          </div>
+        {/* pt-4 so the Most Popular badge, which sits above the card edge, is
+            not clipped by the top of the grid row. */}
+        <div className="grid md:grid-cols-3 gap-6 md:gap-8 pt-4">
+          {[
+            {
+              name: 'Standard',
+              blurb: 'Perfect for beginners',
+              deposit: '$100',
+              features: ['Spreads from 1.0 pips', 'Leverage up to 1:200', 'All instruments', 'Basic support', 'No commission']
+            },
+            {
+              name: 'Pro',
+              blurb: 'For active traders',
+              deposit: '$1,000',
+              featured: true,
+              features: ['Spreads from 0.4 pips', 'Leverage up to 1:400', 'All instruments', 'Priority support', 'Low commission']
+            },
+            {
+              name: 'VIP',
+              blurb: 'For professional traders',
+              deposit: '$10,000',
+              features: ['Spreads from 0.0 pips', 'Leverage up to 1:500', 'All instruments', 'Dedicated manager', 'Zero commission']
+            }
+          ].map((plan) => (
+            // flex-col with mt-auto on the button keeps all three buttons on one
+            // line however many features a plan lists.
+            <div
+              key={plan.name}
+              className={`relative flex flex-col p-6 md:p-8 rounded-2xl transition-all duration-300 hover:-translate-y-1 ${
+                plan.featured
+                  ? 'bg-surface-2 border-2 border-brand shadow-xl md:-mt-2 md:mb-2'
+                  : 'bg-surface-2/50 border border-hair-soft hover:border-brand/40'
+              }`}
+            >
+              {plan.featured && (
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-brand text-white text-xs font-semibold tracking-wide whitespace-nowrap shadow-md">
+                  Most Popular
+                </span>
+              )}
 
-          {/* Pro Account */}
-          <div className="relative p-6 md:p-8 rounded-2xl bg-gradient-to-b from-brand/20 to-brand-2/20 border border-brand-soft/30">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-gradient-to-r from-brand to-brand-2 text-white text-xs font-semibold rounded-full">
-              Most Popular
+              <h3 className="text-xl font-bold text-ink mb-2">{plan.name}</h3>
+              <p className="text-ink-2 text-sm mb-4">{plan.blurb}</p>
+              <div className="text-3xl font-bold text-ink mb-6">
+                {plan.deposit} <span className="text-sm font-normal text-ink-2">min deposit</span>
+              </div>
+
+              <ul className="space-y-3 mb-8">
+                {plan.features.map((item) => (
+                  <li key={item} className="flex items-center gap-2 text-ink-1 text-sm">
+                    <CheckCircle2 className="w-4 h-4 text-brand flex-shrink-0" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              <a
+                href={signupUrl}
+                className={`mt-auto block w-full py-3 text-center font-semibold rounded-xl transition-all ${
+                  plan.featured
+                    ? 'bg-brand text-white hover:opacity-90'
+                    : 'text-ink border border-hair-strong hover:bg-surface-3'
+                }`}
+              >
+                Open Account
+              </a>
             </div>
-            <h3 className="text-xl font-bold text-ink mb-2">Pro</h3>
-            <p className="text-ink-2 text-sm mb-4">For active traders</p>
-            <div className="text-3xl font-bold text-ink mb-6">$1,000 <span className="text-sm font-normal text-ink-2">min deposit</span></div>
-            <ul className="space-y-3 mb-8">
-              {['Spreads from 0.4 pips', 'Leverage up to 1:400', 'All instruments', 'Priority support', 'Low commission'].map((item, i) => (
-                <li key={i} className="flex items-center gap-2 text-ink-1 text-sm">
-                  <CheckCircle2 className="w-4 h-4 text-brand-soft flex-shrink-0" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <a href={signupUrl} className="block w-full py-3 text-center font-semibold bg-gradient-to-r from-brand to-brand-2 text-white rounded-xl hover:from-brand-2 hover:to-brand transition-all">
-              Open Account
-            </a>
-          </div>
-
-          {/* VIP Account */}
-          <div className="p-6 md:p-8 rounded-2xl bg-surface-2/50 border border-hair-soft hover:border-accent-c/50 transition-all">
-            <h3 className="text-xl font-bold text-ink mb-2">VIP</h3>
-            <p className="text-ink-2 text-sm mb-4">For professional traders</p>
-            <div className="text-3xl font-bold text-ink mb-6">$10,000 <span className="text-sm font-normal text-ink-2">min deposit</span></div>
-            <ul className="space-y-3 mb-8">
-              {['Spreads from 0.0 pips', 'Leverage up to 1:500', 'All instruments', 'Dedicated manager', 'Zero commission'].map((item, i) => (
-                <li key={i} className="flex items-center gap-2 text-ink-1 text-sm">
-                  <CheckCircle2 className="w-4 h-4 text-accent-c flex-shrink-0" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <a href={signupUrl} className="block w-full py-3 text-center font-semibold text-ink border border-hair-strong rounded-xl hover:bg-surface-3 transition-all">
-              Open Account
-            </a>
-          </div>
+          ))}
         </div>
       </div>
     </section>
@@ -423,7 +433,7 @@ const FAQSection = () => {
     },
     {
       question: "Do you offer a mobile trading app?",
-      answer: "Yes! Our mobile trading app is available for both iOS and Android devices. You can trade, manage your account, and monitor markets from anywhere."
+      answer: "Yes. You can install the trading app on your phone straight from your browser - no app store needed - and trade, manage your account and watch the markets from anywhere."
     }
   ]
 
