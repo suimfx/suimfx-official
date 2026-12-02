@@ -33,6 +33,22 @@ function isUserAuthPath (pathname) {
   return false
 }
 
+/** The charge setting travels beside the brand, not inside it: a platform user
+ *  has no brand and must still obey the platform's setting. */
+async function fetchChargeVisibility () {
+  const token = localStorage.getItem('token')
+  if (!token) return null
+  try {
+    const res = await fetch(`${API_URL}/auth/my-branding`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    const data = await res.json()
+    return data?.chargeVisibility || null
+  } catch {
+    return null
+  }
+}
+
 async function fetchMyBrandingAsUser () {
   const token = localStorage.getItem('token')
   if (!token) return null
@@ -76,6 +92,9 @@ export const BrandingProvider = ({ children }) => {
   const location = useLocation()
   const [branding, setBranding] = useState(null)
   const [brandingLoaded, setBrandingLoaded] = useState(false)
+  // Kept apart from the brand on purpose: branding is null for a platform
+  // user, and this setting must still reach them.
+  const [chargeVisibility, setChargeVisibility] = useState({})
 
   const loadBranding = useCallback(async () => {
     try {
@@ -84,6 +103,7 @@ export const BrandingProvider = ({ children }) => {
       if (hostname === 'localhost' || hostname === '127.0.0.1') {
         const mb = await fetchMyBrandingAsUser()
         setBranding(mb || null)
+        setChargeVisibility(await fetchChargeVisibility() || {})
         return
       }
 
@@ -100,11 +120,13 @@ export const BrandingProvider = ({ children }) => {
           chargeVisibility: data.brand.chargeVisibility || {}
         }
         setBranding(brand)
+        setChargeVisibility(brand.chargeVisibility || {})
         // Not stored: the brand is resolved from the host on every load, and
         // a copy in storage only survives to mislead a later visit.
       } else if (isPlatformHost(hostname)) {
         const mb = await fetchMyBrandingAsUser()
         setBranding(mb || null)
+        setChargeVisibility(await fetchChargeVisibility() || {})
       } else {
         setBranding(null)
       }
@@ -191,7 +213,7 @@ export const BrandingProvider = ({ children }) => {
   }
 
   return (
-    <BrandingContext.Provider value={{ branding, brandingLoaded, defaultLogo, setBrandingFromSlug, clearBranding, refreshBranding }}>
+    <BrandingContext.Provider value={{ branding, chargeVisibility, brandingLoaded, defaultLogo, setBrandingFromSlug, clearBranding, refreshBranding }}>
       {children}
     </BrandingContext.Provider>
   )

@@ -26,8 +26,14 @@ import { useTheme } from '../context/ThemeContext'
 import { API_URL, API_BASE_URL } from '../config/api'
 import suimfxLogo from '../assets/suimfxLogo.png'
 import BannerSlider from '../components/BannerSlider'
+import { useBranding } from '../context/BrandingContext'
 
 const Dashboard = () => {
+  // Display only: the Total Charges tile is dropped when the broker itemises
+  // neither charge. The amounts stay inside the P&L tile either way.
+  const { chargeVisibility } = useBranding()
+  const showCommission = chargeVisibility?.commission !== false
+  const showSwap = chargeVisibility?.swap !== false
   const navigate = useNavigate()
   const { isDarkMode, toggleDarkMode } = useTheme()
   const [logoImage, setLogoImage] = useState(suimfxLogo)
@@ -495,7 +501,9 @@ const Dashboard = () => {
               <p className={`text-2xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{totalTrades.toLocaleString()}</p>
             </div>
 
-            {/* Total Charges Box */}
+            {/* Total Charges Box — hidden when the broker does not itemise
+                either charge; the amounts stay inside the P&L tile either way. */}
+            {(showCommission || showSwap) && (
             <div className={`rounded-xl p-5 border ${isDarkMode ? 'bg-dark-800 border-gray-800' : 'bg-white border-gray-200 shadow-sm'}`}>
               <div className="flex items-center justify-between mb-3">
                 <div className="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center">
@@ -506,6 +514,7 @@ const Dashboard = () => {
               <p className={`text-sm mb-1 ${isDarkMode ? 'text-gray-500' : 'text-gray-600'}`}>Total Charges</p>
               <p className={`text-2xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>${totalCharges.toFixed(2)}</p>
             </div>
+            )}
 
             {/* Total PnL Box */}
             <div className={`rounded-xl p-5 border ${isDarkMode ? 'bg-dark-800 border-gray-800' : 'bg-white border-gray-200 shadow-sm'}`}>

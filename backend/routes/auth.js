@@ -413,31 +413,37 @@ router.get('/my-branding', async (req, res) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
     const userId = decoded.userId || decoded.id || decoded.adminId || decoded._id
     const user = await User.findById(userId).select('assignedAdmin firstName')
+
+    // Which charges to itemise is a separate question from which brand to
+    // paint: a platform-direct user has no brand of their own but is still
+    // governed by the platform's setting.
+    const visibilityOwner = user?.assignedAdmin
+      ? await Admin.findById(user.assignedAdmin).select('chargeVisibility').lean()
+      : await Admin.findOne({ role: 'SUPER_ADMIN' }).select('chargeVisibility').lean()
+    const chargeVisibility = {
+      commission: visibilityOwner?.chargeVisibility?.commission !== false,
+      spread: visibilityOwner?.chargeVisibility?.spread !== false,
+      swap: visibilityOwner?.chargeVisibility?.swap !== false
+    }
     console.log('[my-branding] userId:', userId, '-> User:', user ? `${user.firstName} (assignedAdmin: ${user.assignedAdmin})` : 'NULL')
 
     if (!user || !user.assignedAdmin) {
-      return res.json({ success: true, branding: null })
+      return res.json({ success: true, branding: null, chargeVisibility })
     }
 
-    const admin = await Admin.findById(user.assignedAdmin).select('brandName logo urlSlug customDomain chargeVisibility')
+    const admin = await Admin.findById(user.assignedAdmin).select('brandName logo urlSlug customDomain')
     if (!admin) {
-      return res.json({ success: true, branding: null })
+      return res.json({ success: true, branding: null, chargeVisibility })
     }
 
     res.json({
       success: true,
+      chargeVisibility,
       branding: {
         brandName: admin.brandName || '',
         logo: admin.logo || '',
         urlSlug: admin.urlSlug || '',
-        customDomain: admin.customDomain || null,
-        // Display-only: which charges this broker itemises in the client's
-        // trade views. The amounts are unaffected either way.
-        chargeVisibility: {
-          commission: admin.chargeVisibility?.commission !== false,
-          spread: admin.chargeVisibility?.spread !== false,
-          swap: admin.chargeVisibility?.swap !== false
-        }
+        customDomain: admin.customDomain || null
       }
     })
   } catch (error) {

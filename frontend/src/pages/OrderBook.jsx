@@ -34,11 +34,11 @@ import suimfxLogo from '../assets/suimfxLogo.png'
 import { useBranding } from '../context/BrandingContext'
 
 const OrderBook = () => {
-  const { branding } = useBranding()
+  const { chargeVisibility } = useBranding()
   // Display only, one switch per kind of charge. The amounts never change:
   // the P&L here is already net of commission and swap, so this decides whether
   // the line is listed beside the number, not whether the cost was taken.
-  const charges = branding?.chargeVisibility || {}
+  const charges = chargeVisibility || {}
   const showCommission = charges.commission !== false
   const showSwap = charges.swap !== false
 
