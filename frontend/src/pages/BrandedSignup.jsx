@@ -255,7 +255,7 @@ const BrandedSignup = () => {
             <button
               type="submit"
               disabled={loading || otpCode.length < 4}
-              className="w-full bg-white text-black font-medium py-3 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+              className="w-full bg-brand text-white font-medium py-3 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50"
             >
               {loading ? 'Verifying...' : 'Verify & Create account'}
             </button>
@@ -360,7 +360,7 @@ const BrandedSignup = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-white text-black font-medium py-3 rounded-lg hover:bg-gray-100 transition-colors mt-2 disabled:opacity-50"
+            className="w-full bg-brand text-white font-medium py-3 rounded-lg hover:opacity-90 transition-opacity mt-2 disabled:opacity-50"
           >
             {loading ? 'Creating account...' : 'Sign up'}
           </button>

@@ -124,7 +124,7 @@ const ForgotPassword = () => {
             </p>
             <Link 
               to="/user/login"
-              className="inline-block bg-white text-black font-medium px-6 py-3 rounded-lg hover:bg-gray-100 transition-colors"
+              className="inline-block bg-brand text-white font-medium px-6 py-3 rounded-lg hover:opacity-90 transition-opacity"
             >
               Back to Login
             </Link>
@@ -210,7 +210,7 @@ const ForgotPassword = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-white text-black font-medium py-3 rounded-lg hover:bg-gray-100 transition-colors mt-2 disabled:opacity-50"
+                className="w-full bg-brand text-white font-medium py-3 rounded-lg hover:opacity-90 transition-opacity mt-2 disabled:opacity-50"
               >
                 {loading ? 'Resetting...' : 'Reset Password'}
               </button>
@@ -284,7 +284,7 @@ const ForgotPassword = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-white text-black font-medium py-3 rounded-lg hover:bg-gray-100 transition-colors mt-2 disabled:opacity-50"
+                className="w-full bg-brand text-white font-medium py-3 rounded-lg hover:opacity-90 transition-opacity mt-2 disabled:opacity-50"
               >
                 {loading ? 'Sending...' : 'Send Reset Code'}
               </button>
