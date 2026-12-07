@@ -78,7 +78,6 @@ const AdminForexCharges = () => {
 
     userId: '',
 
-    accountTypeId: '',
 
     spreadType: 'FIXED',
 
@@ -210,8 +209,8 @@ const AdminForexCharges = () => {
       // object, so posting the whole thing meant a Spread save also carried
       // commissionValue: 0, which the server read as "set this instrument's
       // commission to zero" - configuring one charge wiped another.
-      const { level, segment, instrumentSymbol, userId, accountTypeId } = form
-      const payload = { level, segment, instrumentSymbol, userId, accountTypeId }
+      const { level, segment, instrumentSymbol, userId } = form
+      const payload = { level, segment, instrumentSymbol, userId }
 
       if (modalType === 'commission') {
         Object.assign(payload, {
@@ -320,7 +319,6 @@ const AdminForexCharges = () => {
 
       userId: charge.userId?._id || charge.userId || '',
 
-      accountTypeId: charge.accountTypeId?._id || charge.accountTypeId || '',
 
       spreadType: charge.spreadType || 'FIXED',
 
@@ -384,7 +382,6 @@ const AdminForexCharges = () => {
 
       userId: '',
 
-      accountTypeId: '',
 
       spreadType: 'FIXED',
 
@@ -840,31 +837,15 @@ const AdminForexCharges = () => {
 
             <div className="p-4 space-y-4">
 
-              {/* Step 1: Account Type */}
+
+
+              {/* Step 1: Segment */}
 
               <div>
 
-                <label className="block text-gray-400 text-xs mb-1">1. Account Type <span className="text-gray-600">(optional)</span></label>
+                <label className="block text-gray-400 text-xs mb-1">1. Segment <span className="text-gray-600">(optional)</span></label>
 
-                <select value={form.accountTypeId} onChange={(e) => setForm({ ...form, accountTypeId: e.target.value, level: e.target.value ? 'ACCOUNT_TYPE' : 'GLOBAL' })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
-
-                  <option value="">All Account Types (Global)</option>
-
-                  {accountTypes.map(acc => <option key={acc._id} value={acc._id}>{acc.name}</option>)}
-
-                </select>
-
-              </div>
-
-
-
-              {/* Step 2: Segment */}
-
-              <div>
-
-                <label className="block text-gray-400 text-xs mb-1">2. Segment <span className="text-gray-600">(optional)</span></label>
-
-                <select value={form.segment || ''} onChange={(e) => setForm({ ...form, segment: e.target.value || null, level: form.accountTypeId ? 'ACCOUNT_TYPE' : (e.target.value ? 'SEGMENT' : 'GLOBAL') })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
+                <select value={form.segment || ''} onChange={(e) => setForm({ ...form, segment: e.target.value || null, level: e.target.value ? 'SEGMENT' : 'GLOBAL' })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
 
                   <option value="">All Segments</option>
 
@@ -882,13 +863,13 @@ const AdminForexCharges = () => {
 
 
 
-              {/* Step 3: Instrument - Filtered by Segment */}
+              {/* Step 2: Instrument - Filtered by Segment */}
 
               <div>
 
-                <label className="block text-gray-400 text-xs mb-1">3. Instrument <span className="text-gray-600">(optional{form.segment ? ` - showing ${form.segment} only` : ''})</span></label>
+                <label className="block text-gray-400 text-xs mb-1">2. Instrument <span className="text-gray-600">(optional{form.segment ? ` - showing ${form.segment} only` : ''})</span></label>
 
-                <select value={form.instrumentSymbol} onChange={(e) => setForm({ ...form, instrumentSymbol: e.target.value, level: e.target.value ? 'INSTRUMENT' : (form.accountTypeId ? 'ACCOUNT_TYPE' : (form.segment ? 'SEGMENT' : 'GLOBAL')) })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
+                <select value={form.instrumentSymbol} onChange={(e) => setForm({ ...form, instrumentSymbol: e.target.value, level: e.target.value ? 'INSTRUMENT' : (form.segment ? 'SEGMENT' : 'GLOBAL') })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
 
                   <option value="">All Instruments</option>
 
@@ -968,11 +949,11 @@ const AdminForexCharges = () => {
 
 
 
-              {/* Step 4: User (Optional - Highest Priority) */}
+              {/* Step 3: User (Optional - Highest Priority) */}
 
               <div>
 
-                <label className="block text-gray-400 text-xs mb-1">4. Specific User <span className="text-gray-600">(optional - highest priority)</span></label>
+                <label className="block text-gray-400 text-xs mb-1">3. Specific User <span className="text-gray-600">(optional - highest priority)</span></label>
 
                 {selectedUser ? (
 
@@ -992,7 +973,7 @@ const AdminForexCharges = () => {
 
                     </div>
 
-                    <button onClick={() => { setSelectedUser(null); setForm({ ...form, userId: '', level: form.instrumentSymbol ? 'INSTRUMENT' : form.segment ? 'SEGMENT' : form.accountTypeId ? 'ACCOUNT_TYPE' : 'GLOBAL' }) }} className="text-gray-400 hover:text-white"><X size={16} /></button>
+                    <button onClick={() => { setSelectedUser(null); setForm({ ...form, userId: '', level: form.instrumentSymbol ? 'INSTRUMENT' : form.segment ? 'SEGMENT' : 'GLOBAL' }) }} className="text-gray-400 hover:text-white"><X size={16} /></button>
 
                   </div>
 
@@ -1064,11 +1045,9 @@ const AdminForexCharges = () => {
 
                   {form.segment ? `${form.segment}` : ''}
 
-                  {(form.userId || form.instrumentSymbol || form.segment) && form.accountTypeId ? ' → ' : ''}
 
-                  {form.accountTypeId ? accountTypes.find(a => a._id === form.accountTypeId)?.name : ''}
 
-                  {!form.userId && !form.instrumentSymbol && !form.segment && !form.accountTypeId ? 'Global (All)' : ''}
+                  {!form.userId && !form.instrumentSymbol && !form.segment ? 'Global (All)' : ''}
 
                 </span>
 
@@ -1184,31 +1163,15 @@ const AdminForexCharges = () => {
 
             <div className="p-4 space-y-4">
 
-              {/* Step 1: Account Type */}
+
+
+              {/* Step 1: Segment Filter */}
 
               <div>
 
-                <label className="block text-gray-400 text-xs mb-1">1. Account Type <span className="text-gray-600">(optional)</span></label>
+                <label className="block text-gray-400 text-xs mb-1">1. Segment <span className="text-gray-600">(optional)</span></label>
 
-                <select value={form.accountTypeId} onChange={(e) => setForm({ ...form, accountTypeId: e.target.value, level: e.target.value ? 'ACCOUNT_TYPE' : 'GLOBAL' })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
-
-                  <option value="">All Account Types (Global)</option>
-
-                  {accountTypes.map(acc => <option key={acc._id} value={acc._id}>{acc.name}</option>)}
-
-                </select>
-
-              </div>
-
-
-
-              {/* Step 2: Segment Filter */}
-
-              <div>
-
-                <label className="block text-gray-400 text-xs mb-1">2. Segment <span className="text-gray-600">(optional)</span></label>
-
-                <select value={form.segment || ''} onChange={(e) => setForm({ ...form, segment: e.target.value || null, instrumentSymbol: '', level: form.accountTypeId ? 'ACCOUNT_TYPE' : (e.target.value ? 'SEGMENT' : 'GLOBAL') })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
+                <select value={form.segment || ''} onChange={(e) => setForm({ ...form, segment: e.target.value || null, instrumentSymbol: '', level: e.target.value ? 'SEGMENT' : 'GLOBAL' })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
 
                   <option value="">All Segments</option>
 
@@ -1226,13 +1189,13 @@ const AdminForexCharges = () => {
 
 
 
-              {/* Step 3: Instrument - Filtered by Segment */}
+              {/* Step 2: Instrument - Filtered by Segment */}
 
               <div>
 
-                <label className="block text-gray-400 text-xs mb-1">3. Instrument <span className="text-gray-600">(optional{form.segment ? ` - showing ${form.segment} only` : ''})</span></label>
+                <label className="block text-gray-400 text-xs mb-1">2. Instrument <span className="text-gray-600">(optional{form.segment ? ` - showing ${form.segment} only` : ''})</span></label>
 
-                <select value={form.instrumentSymbol} onChange={(e) => setForm({ ...form, instrumentSymbol: e.target.value, level: e.target.value ? 'INSTRUMENT' : (form.accountTypeId ? 'ACCOUNT_TYPE' : (form.segment ? 'SEGMENT' : 'GLOBAL')) })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
+                <select value={form.instrumentSymbol} onChange={(e) => setForm({ ...form, instrumentSymbol: e.target.value, level: e.target.value ? 'INSTRUMENT' : (form.segment ? 'SEGMENT' : 'GLOBAL') })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
 
                   <option value="">All Instruments</option>
 
@@ -1312,11 +1275,11 @@ const AdminForexCharges = () => {
 
 
 
-              {/* Step 4: User Override (Optional) */}
+              {/* Step 3: User Override (Optional) */}
 
               <div>
 
-                <label className="block text-gray-400 text-xs mb-1">4. User Override <span className="text-gray-600">(optional - for specific user only)</span></label>
+                <label className="block text-gray-400 text-xs mb-1">3. User Override <span className="text-gray-600">(optional - for specific user only)</span></label>
 
                 {selectedUser ? (
 
@@ -1336,7 +1299,7 @@ const AdminForexCharges = () => {
 
                     </div>
 
-                    <button onClick={() => { setSelectedUser(null); setForm({ ...form, userId: '', level: form.instrumentSymbol ? 'INSTRUMENT' : form.accountTypeId ? 'ACCOUNT_TYPE' : 'GLOBAL' }) }} className="text-gray-400 hover:text-white"><X size={16} /></button>
+                    <button onClick={() => { setSelectedUser(null); setForm({ ...form, userId: '', level: form.instrumentSymbol ? 'INSTRUMENT' : 'GLOBAL' }) }} className="text-gray-400 hover:text-white"><X size={16} /></button>
 
                   </div>
 
@@ -1404,11 +1367,9 @@ const AdminForexCharges = () => {
 
                   {form.instrumentSymbol ? `${form.instrumentSymbol}` : ''}
 
-                  {(form.userId || form.instrumentSymbol) && form.accountTypeId ? ' → ' : ''}
 
-                  {form.accountTypeId ? accountTypes.find(a => a._id === form.accountTypeId)?.name : ''}
 
-                  {!form.userId && !form.instrumentSymbol && !form.accountTypeId ? 'Global (All)' : ''}
+                  {!form.userId && !form.instrumentSymbol ? 'Global (All)' : ''}
 
                 </span>
 
@@ -1488,31 +1449,15 @@ const AdminForexCharges = () => {
 
             <div className="p-4 space-y-4">
 
-              {/* Step 1: Account Type */}
+
+
+              {/* Step 1: Segment Filter */}
 
               <div>
 
-                <label className="block text-gray-400 text-xs mb-1">1. Account Type <span className="text-gray-600">(optional)</span></label>
+                <label className="block text-gray-400 text-xs mb-1">1. Segment <span className="text-gray-600">(optional)</span></label>
 
-                <select value={form.accountTypeId} onChange={(e) => setForm({ ...form, accountTypeId: e.target.value, level: e.target.value ? 'ACCOUNT_TYPE' : 'GLOBAL' })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
-
-                  <option value="">All Account Types (Global)</option>
-
-                  {accountTypes.map(acc => <option key={acc._id} value={acc._id}>{acc.name}</option>)}
-
-                </select>
-
-              </div>
-
-
-
-              {/* Step 2: Segment Filter */}
-
-              <div>
-
-                <label className="block text-gray-400 text-xs mb-1">2. Segment <span className="text-gray-600">(optional)</span></label>
-
-                <select value={form.segment || ''} onChange={(e) => setForm({ ...form, segment: e.target.value || null, instrumentSymbol: '', level: form.accountTypeId ? 'ACCOUNT_TYPE' : (e.target.value ? 'SEGMENT' : 'GLOBAL') })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
+                <select value={form.segment || ''} onChange={(e) => setForm({ ...form, segment: e.target.value || null, instrumentSymbol: '', level: e.target.value ? 'SEGMENT' : 'GLOBAL' })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
 
                   <option value="">All Segments</option>
 
@@ -1530,13 +1475,13 @@ const AdminForexCharges = () => {
 
 
 
-              {/* Step 3: Instrument - Filtered by Segment */}
+              {/* Step 2: Instrument - Filtered by Segment */}
 
               <div>
 
-                <label className="block text-gray-400 text-xs mb-1">3. Instrument <span className="text-gray-600">(optional{form.segment ? ` - showing ${form.segment} only` : ''})</span></label>
+                <label className="block text-gray-400 text-xs mb-1">2. Instrument <span className="text-gray-600">(optional{form.segment ? ` - showing ${form.segment} only` : ''})</span></label>
 
-                <select value={form.instrumentSymbol} onChange={(e) => setForm({ ...form, instrumentSymbol: e.target.value, level: e.target.value ? 'INSTRUMENT' : (form.accountTypeId ? 'ACCOUNT_TYPE' : (form.segment ? 'SEGMENT' : 'GLOBAL')) })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
+                <select value={form.instrumentSymbol} onChange={(e) => setForm({ ...form, instrumentSymbol: e.target.value, level: e.target.value ? 'INSTRUMENT' : (form.segment ? 'SEGMENT' : 'GLOBAL') })} className="w-full px-3 py-2 bg-dark-700 border border-gray-600 rounded-lg text-white text-sm">
 
                   <option value="">All Instruments</option>
 
@@ -1616,11 +1561,11 @@ const AdminForexCharges = () => {
 
 
 
-              {/* Step 4: User Override (Optional) */}
+              {/* Step 3: User Override (Optional) */}
 
               <div>
 
-                <label className="block text-gray-400 text-xs mb-1">4. User Override <span className="text-gray-600">(optional - for specific user only)</span></label>
+                <label className="block text-gray-400 text-xs mb-1">3. User Override <span className="text-gray-600">(optional - for specific user only)</span></label>
 
                 {selectedUser ? (
 
@@ -1640,7 +1585,7 @@ const AdminForexCharges = () => {
 
                     </div>
 
-                    <button onClick={() => { setSelectedUser(null); setForm({ ...form, userId: '', level: form.instrumentSymbol ? 'INSTRUMENT' : form.accountTypeId ? 'ACCOUNT_TYPE' : 'GLOBAL' }) }} className="text-gray-400 hover:text-white"><X size={16} /></button>
+                    <button onClick={() => { setSelectedUser(null); setForm({ ...form, userId: '', level: form.instrumentSymbol ? 'INSTRUMENT' : 'GLOBAL' }) }} className="text-gray-400 hover:text-white"><X size={16} /></button>
 
                   </div>
 
@@ -1708,11 +1653,9 @@ const AdminForexCharges = () => {
 
                   {form.instrumentSymbol ? `${form.instrumentSymbol}` : ''}
 
-                  {(form.userId || form.instrumentSymbol) && form.accountTypeId ? ' → ' : ''}
 
-                  {form.accountTypeId ? accountTypes.find(a => a._id === form.accountTypeId)?.name : ''}
 
-                  {!form.userId && !form.instrumentSymbol && !form.accountTypeId ? 'Global (All)' : ''}
+                  {!form.userId && !form.instrumentSymbol ? 'Global (All)' : ''}
 
                 </span>
 
