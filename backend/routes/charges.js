@@ -220,40 +220,54 @@ router.post('/', verifyAdminToken, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Level is required' })
     }
 
-    const parsedCommissionValue = commissionValue !== undefined ? Number(commissionValue) : 0
-    // Auto-enable commissionOverride when admin explicitly sets 0 on a specific level
-    const effectiveCommissionOverride = commissionOverride !== undefined
-      ? !!commissionOverride
-      : (commissionValue !== undefined && parsedCommissionValue === 0 && ['USER', 'INSTRUMENT'].includes(level))
-
-    // Same rule for spread: an explicit 0 on a specific level means "no spread here",
-    // not "inherit from GLOBAL/SEGMENT".
-    const parsedSpreadValue = spreadValue !== undefined ? Number(spreadValue) : 0
-    const effectiveSpreadOverride = spreadOverride !== undefined
-      ? !!spreadOverride
-      : (spreadValue !== undefined && parsedSpreadValue === 0 && ['USER', 'INSTRUMENT', 'SEGMENT', 'ACCOUNT_TYPE'].includes(level))
-
-    const charge = await Charges.create({
+    // One row per target, not one per save. Saving the same instrument four
+    // times used to leave four rows, and getChargesForTrade then merged them in
+    // createdAt order, so what a broker actually charged depended on which of
+    // their own stale rows happened to be newest.
+    const target = {
+      adminId: req.admin._id,
       level,
       userId: userId || null,
       instrumentSymbol: instrumentSymbol || null,
       segment: segment || null,
-      accountTypeId: accountTypeId || null,
-      adminId: req.admin._id,
-      spreadType: spreadType || 'FIXED',
-      spreadValue: parsedSpreadValue,
-      spreadOverride: effectiveSpreadOverride,
-      commissionType: commissionType || 'PER_LOT',
-      commissionValue: parsedCommissionValue,
-      commissionOnBuy: commissionOnBuy !== false,
-      commissionOnSell: commissionOnSell !== false,
-      commissionOnClose: commissionOnClose || false,
-      commissionOverride: effectiveCommissionOverride,
-      swapLong: swapLong || 0,
-      swapShort: swapShort || 0,
-      swapType: swapType || 'POINTS',
-      isActive: true
-    })
+      accountTypeId: accountTypeId || null
+    }
+    let charge = await Charges.findOne(target).sort({ createdAt: -1 })
+    if (!charge) charge = new Charges({ ...target, isActive: true })
+
+    // Only the fields the caller actually sent. The three charge dialogs share
+    // one form object, so a Spread save used to carry commissionValue: 0 and the
+    // rule below turned that into an explicit override - configuring a spread
+    // silently zeroed the instrument's commission, and vice versa.
+    if (spreadValue !== undefined) {
+      charge.spreadValue = Number(spreadValue)
+      charge.spreadType = spreadType || charge.spreadType || 'FIXED'
+      // An explicit 0 on a specific level means "no spread here", not "inherit
+      // from GLOBAL/SEGMENT".
+      charge.spreadOverride = spreadOverride !== undefined
+        ? !!spreadOverride
+        : (Number(spreadValue) === 0 && ['USER', 'INSTRUMENT', 'SEGMENT', 'ACCOUNT_TYPE'].includes(level))
+    }
+
+    if (commissionValue !== undefined) {
+      charge.commissionValue = Number(commissionValue)
+      charge.commissionType = commissionType || charge.commissionType || 'PER_LOT'
+      charge.commissionOnBuy = commissionOnBuy !== false
+      charge.commissionOnSell = commissionOnSell !== false
+      charge.commissionOnClose = commissionOnClose || false
+      charge.commissionOverride = commissionOverride !== undefined
+        ? !!commissionOverride
+        : (Number(commissionValue) === 0 && ['USER', 'INSTRUMENT'].includes(level))
+    }
+
+    if (swapLong !== undefined || swapShort !== undefined) {
+      charge.swapLong = swapLong || 0
+      charge.swapShort = swapShort || 0
+      charge.swapType = swapType || charge.swapType || 'POINTS'
+    }
+
+    charge.isActive = true
+    await charge.save()
 
     // Sync spread to AccountType if this is an ACCOUNT_TYPE level charge
     if (level === 'ACCOUNT_TYPE' && accountTypeId && spreadValue > 0) {

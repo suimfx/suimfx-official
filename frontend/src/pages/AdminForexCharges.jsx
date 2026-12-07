@@ -206,13 +206,41 @@ const AdminForexCharges = () => {
 
 
 
+      // Send only the charge this dialog is about. All three share one form
+      // object, so posting the whole thing meant a Spread save also carried
+      // commissionValue: 0, which the server read as "set this instrument's
+      // commission to zero" - configuring one charge wiped another.
+      const { level, segment, instrumentSymbol, userId, accountTypeId } = form
+      const payload = { level, segment, instrumentSymbol, userId, accountTypeId }
+
+      if (modalType === 'commission') {
+        Object.assign(payload, {
+          commissionType: form.commissionType,
+          commissionValue: form.commissionValue,
+          commissionOnBuy: form.commissionOnBuy,
+          commissionOnSell: form.commissionOnSell,
+          commissionOnClose: form.commissionOnClose
+        })
+      } else if (modalType === 'spread') {
+        Object.assign(payload, {
+          spreadType: form.spreadType,
+          spreadValue: form.spreadValue
+        })
+      } else if (modalType === 'swap') {
+        Object.assign(payload, {
+          swapLong: form.swapLong,
+          swapShort: form.swapShort,
+          swapType: form.swapType
+        })
+      }
+
       const res = await fetch(url, {
 
         method,
 
         headers: getAuthHeaders(),
 
-        body: JSON.stringify(form)
+        body: JSON.stringify(payload)
 
       })
 
