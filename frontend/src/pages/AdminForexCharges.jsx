@@ -167,7 +167,11 @@ const AdminForexCharges = () => {
 
     try {
 
-      const res = await fetch(`${API_URL}/charges?segment=Forex`, {
+      // No segment filter: the page has no segment selector, and asking only
+      // for Forex hid every Metals, Crypto and Indices charge the admin had
+      // configured. A charge that vanishes after saving gets saved again, which
+      // is how one instrument ended up with four rows.
+      const res = await fetch(`${API_URL}/charges`, {
         headers: getAuthHeaders()
       })
 
