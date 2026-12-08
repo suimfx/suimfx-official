@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { 
   LayoutDashboard, User, Wallet, Users, Copy, UserCircle, HelpCircle, FileText, LogOut,
-  TrendingUp, DollarSign, UserPlus, Link, ChevronDown, ChevronRight, Award, Trophy,
-  ArrowLeft, Home, Crown, Share2, RefreshCw, Sun, Moon
+  TrendingUp, DollarSign, UserPlus, Link, ChevronDown, ChevronRight, Award,
+  ArrowLeft, Home, Share2, RefreshCw, Sun, Moon
 } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { API_URL, API_BASE_URL } from '../config/api'
@@ -24,10 +24,13 @@ const IBPage = () => {
   const [withdrawAmount, setWithdrawAmount] = useState('')
   const [challengeModeEnabled, setChallengeModeEnabled] = useState(false)
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
-  const [levelProgress, setLevelProgress] = useState(null)
+  const [ibPlan, setIbPlan] = useState(null)
   const [adminBranding, setAdminBranding] = useState(null)
 
   const user = JSON.parse(localStorage.getItem('user') || '{}')
+
+  const rateUnit = ibPlan?.commissionType === 'PERCENT' ? '%' : '/lot'
+  const rateValue = (rate) => ibPlan?.commissionType === 'PERCENT' ? String(Number(rate || 0)) : '$' + Number(rate || 0)
 
   const menuItems = [
     { name: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
@@ -111,10 +114,8 @@ const IBPage = () => {
           totalWithdrawn: data.wallet?.totalWithdrawn || 0,
           stats: data.stats || {}
         })
-        // Set level progress data
-        if (data.levelProgress) {
-          setLevelProgress(data.levelProgress)
-        }
+        // The plan that actually pays this IB, resolved server-side
+        setIbPlan(data.plan || null)
         // Set admin branding for referral link
         if (data.adminBranding) {
           setAdminBranding(data.adminBranding)
@@ -465,26 +466,23 @@ const IBPage = () => {
                 </div>
               </div>
 
-              {/* Commission Rate & Referral Link Row */}
+              {/* IB Plan & Referral Link Row */}
               <div className={`grid ${isMobile ? 'grid-cols-1 gap-3' : 'grid-cols-2 gap-4'} mb-4`}>
-                {/* Your Commission Rate */}
+                {/* Your IB Plan */}
                 <div className={`${isDarkMode ? 'bg-dark-800 border-gray-800' : 'bg-white border-gray-200 shadow-sm'} rounded-xl ${isMobile ? 'p-4' : 'p-5'} border`}>
-                  <p className={`text-sm mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Your Commission Rate</p>
+                  <p className={`text-sm mb-2 ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Your IB Plan</p>
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className={`font-bold text-3xl ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-                        ${levelProgress?.currentLevel?.commissionRate || 2}
-                        <span className={`text-lg font-normal ${isDarkMode ? 'text-gray-500' : 'text-gray-500'}`}>/lot</span>
+                      <p className={`font-bold ${isMobile ? 'text-xl' : 'text-2xl'} ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+                        {ibPlan?.name || '-'}
                       </p>
                       <p className={`text-sm mt-1 ${isDarkMode ? 'text-gray-500' : 'text-gray-600'}`}>
-                        Level: <span className={isDarkMode ? 'text-white' : 'text-gray-900'}>{levelProgress?.currentLevel?.name || 'Standard'}</span>
+                        Level 1: <span className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{rateValue(ibPlan?.levels?.[0]?.rate)}{rateUnit}</span>
+                        {ibPlan?.maxLevels ? ` · pays ${ibPlan.maxLevels} level${ibPlan.maxLevels > 1 ? 's' : ''} deep` : ''}
                       </p>
                     </div>
-                    <div 
-                      className="w-14 h-14 rounded-xl flex items-center justify-center"
-                      style={{ backgroundColor: `${levelProgress?.currentLevel?.color || '#10B981'}20` }}
-                    >
-                      <DollarSign size={28} style={{ color: levelProgress?.currentLevel?.color || '#10B981' }} />
+                    <div className="w-14 h-14 rounded-xl flex items-center justify-center bg-accent-green/20">
+                      <DollarSign size={28} className="text-accent-green" />
                     </div>
                   </div>
                   <p className={`text-xs mt-3 ${isDarkMode ? 'text-gray-600' : 'text-gray-500'}`}>Earn commission on every trade your referrals make.</p>
@@ -512,91 +510,33 @@ const IBPage = () => {
                 </div>
               </div>
 
-              {/* Commission Levels Section */}
-              {levelProgress && (
+              {/* Commission by Level - the plan's own rates, i.e. what gets paid */}
+              {ibPlan?.levels?.length > 0 && (
                 <div className={`${isDarkMode ? 'bg-dark-800 border-gray-800' : 'bg-white border-gray-200 shadow-sm'} rounded-xl ${isMobile ? 'p-4' : 'p-5'} border mb-4`}>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2">
-                      <Award size={20} className="text-accent-green" />
-                      <h3 className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Commission Levels</h3>
-                    </div>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      levelProgress.autoUpgradeEnabled 
-                        ? 'bg-accent-green/20 text-accent-green' 
-                        : 'bg-gray-700 text-gray-400'
-                    }`}>
-                      {levelProgress.autoUpgradeEnabled ? 'Auto-Upgrade Enabled' : 'Auto-Upgrade Disabled'}
-                    </span>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Award size={20} className="text-accent-green" />
+                    <h3 className={`font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Commission by Level</h3>
+                    <span className="ml-auto px-3 py-1 rounded-full text-xs font-medium bg-accent-green/20 text-accent-green">{ibPlan.name}</span>
                   </div>
 
-                  {/* Progress Bar */}
-                  {levelProgress.nextLevel && (
-                    <div className="mb-6">
-                      <div className="flex items-center justify-between mb-2">
-                        <p className="text-gray-400 text-sm">
-                          Progress to <span className="text-white font-medium">{levelProgress.nextLevel.name}</span>
-                        </p>
-                        <p className="text-accent-green font-medium">{levelProgress.progressPercent}%</p>
-                      </div>
-                      <div className={`h-2 rounded-full overflow-hidden ${isDarkMode ? 'bg-dark-700' : 'bg-gray-200'}`}>
-                        <div 
-                          className="h-full rounded-full transition-all duration-500"
-                          style={{ 
-                            width: `${levelProgress.progressPercent}%`,
-                            background: `linear-gradient(90deg, ${levelProgress.currentLevel.color}, ${levelProgress.nextLevel.color})`
-                          }}
-                        />
-                      </div>
-                      <p className="text-gray-500 text-xs mt-2">
-                        {levelProgress.referralsNeeded} more referrals needed for {levelProgress.nextLevel.name} ({levelProgress.nextLevel.referralTarget} total required)
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Level Cards */}
                   <div className={`grid ${isMobile ? 'grid-cols-2 gap-2' : 'grid-cols-5 gap-3'}`}>
-                    {levelProgress.allLevels?.map((level) => (
-                      <div 
-                        key={level._id}
-                        className={`relative rounded-xl p-3 border-2 transition-all ${
-                          level.isCurrentLevel 
-                            ? 'border-accent-green bg-accent-green/10' 
-                            : level.isUnlocked 
-                              ? 'border-gray-700 bg-dark-700' 
-                              : 'border-gray-800 bg-dark-900 opacity-60'
-                        }`}
+                    {ibPlan.levels.slice(0, ibPlan.maxLevels || ibPlan.levels.length).map(l => (
+                      <div
+                        key={l.level}
+                        className={`rounded-xl p-3 border ${isDarkMode ? 'border-gray-700 bg-dark-700' : 'border-gray-200 bg-gray-50'}`}
                       >
-                        {level.isCurrentLevel && (
-                          <span className="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-accent-green text-black text-xs font-bold rounded">
-                            Current
-                          </span>
-                        )}
-                        <div className="flex items-center gap-2 mb-2">
-                          <div 
-                            className="w-8 h-8 rounded-lg flex items-center justify-center"
-                            style={{ backgroundColor: `${level.color}20` }}
-                          >
-                            {level.icon === 'crown' ? <Crown size={16} style={{ color: level.color }} /> :
-                             level.icon === 'trophy' ? <Trophy size={16} style={{ color: level.color }} /> :
-                             <Award size={16} style={{ color: level.color }} />}
-                          </div>
-                          <span className="text-white font-medium text-sm">{level.name}</span>
-                        </div>
-                        <p className="text-white font-bold text-lg mb-1">
-                          ${level.commissionRate}
-                          <span className="text-gray-500 text-xs font-normal">/lot</span>
+                        <p className={`text-xs mb-1 ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Level {l.level}</p>
+                        <p className={`font-bold ${isMobile ? 'text-base' : 'text-lg'} ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+                          {rateValue(l.rate)}
+                          <span className={`text-xs font-normal ${isDarkMode ? 'text-gray-500' : 'text-gray-500'}`}>{rateUnit}</span>
                         </p>
-                        <p className="text-gray-500 text-xs">
-                          {level.referralTarget === 0 ? 'Default' : `${level.referralTarget}+ referrals`}
-                        </p>
-                        {!level.isCurrentLevel && !level.isUnlocked && (
-                          <button className="w-full mt-2 py-1.5 bg-gray-700 hover:bg-gray-600 text-gray-300 text-xs rounded-lg transition-colors">
-                            Need {level.referralTarget - levelProgress.referralCount} more
-                          </button>
-                        )}
                       </div>
                     ))}
                   </div>
+
+                  <p className={`text-xs mt-3 ${isDarkMode ? 'text-gray-600' : 'text-gray-500'}`}>
+                    Level 1 is the person you referred, level 2 is the person they referred, and so on.
+                  </p>
                 </div>
               )}
 

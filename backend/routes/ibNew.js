@@ -112,9 +112,25 @@ router.get('/my-profile/:userId', async (req, res) => {
       }
     }
 
+    // Resolved exactly as processTradeCommission resolves it, so what the IB
+    // reads here is what they will actually be paid.
+    let paidPlan = user.ibPlanId && user.ibPlanId._id
+      ? user.ibPlanId
+      : await IBPlan.findById(user.ibPlanId)
+    if (paidPlan && String(paidPlan.adminId || '') !== String(user.assignedAdmin || '')) {
+      paidPlan = null
+    }
+    if (!paidPlan) paidPlan = await IBPlan.getDefaultPlan(user.assignedAdmin || null)
+
     res.json({
       success: true,
       isIB: true,
+      plan: paidPlan ? {
+        name: paidPlan.name,
+        maxLevels: paidPlan.maxLevels,
+        commissionType: paidPlan.commissionType,
+        levels: (paidPlan.levels || []).map(l => ({ level: l.level, rate: l.rate }))
+      } : null,
       ibUser: {
         _id: user._id,
         firstName: user.firstName,
