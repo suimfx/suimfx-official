@@ -427,6 +427,14 @@ const IBPage = () => {
                   </div>
                   <p className={`text-xs ${isDarkMode ? 'text-gray-500' : 'text-gray-600'}`}>Available Balance</p>
                   <p className={`font-bold ${isMobile ? 'text-lg' : 'text-2xl'} ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>${ibProfile.ibWalletBalance?.toFixed(2) || '0.00'}</p>
+                  {ibProfile.ibWalletBalance > 0 && (
+                    <button
+                      onClick={() => setActiveTab('withdraw')}
+                      className={`mt-2 w-full bg-accent-green text-white rounded-lg font-semibold hover:opacity-90 transition-opacity ${isMobile ? 'py-1.5 text-xs' : 'py-2 text-sm'}`}
+                    >
+                      Transfer to Wallet
+                    </button>
+                  )}
                 </div>
                 <div className={`${isDarkMode ? 'bg-dark-800 border-gray-800' : 'bg-white border-gray-200 shadow-sm'} rounded-xl ${isMobile ? 'p-3' : 'p-5'} border`}>
                   <div className="flex items-center gap-2 mb-2">
@@ -736,7 +744,7 @@ const IBPage = () => {
               {activeTab === 'withdraw' && (
                 <div className={isMobile ? '' : 'max-w-md'}>
                   <div className={`${isDarkMode ? 'bg-dark-800 border-gray-800' : 'bg-white border-gray-200 shadow-sm'} rounded-xl ${isMobile ? 'p-4' : 'p-6'} border`}>
-                    <h3 className={`font-semibold ${isMobile ? 'mb-3 text-sm' : 'mb-4'} ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Withdraw Commission</h3>
+                    <h3 className={`font-semibold ${isMobile ? 'mb-3 text-sm' : 'mb-4'} ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Transfer Commission to Wallet</h3>
                     <div className="mb-3">
                       <p className="text-gray-400 text-xs mb-1">Available Balance</p>
                       <p className={`text-accent-green font-bold ${isMobile ? 'text-xl' : 'text-2xl'}`}>${ibProfile.ibWalletBalance?.toFixed(2) || '0.00'}</p>
@@ -756,8 +764,11 @@ const IBPage = () => {
                       disabled={!withdrawAmount || parseFloat(withdrawAmount) <= 0}
                       className={`w-full bg-accent-green text-black py-2 rounded-lg font-medium hover:bg-accent-green/90 disabled:opacity-50 ${isMobile ? 'text-sm' : ''}`}
                     >
-                      Request Withdrawal
+                      Transfer to Wallet
                     </button>
+                    <p className="text-gray-500 text-xs mt-2">
+                      Moves straight into your main wallet - no approval needed.
+                    </p>
                     {ibProfile.pendingWithdrawal > 0 && (
                       <p className="text-yellow-500 text-sm mt-3">
                         Pending withdrawal: ${ibProfile.pendingWithdrawal.toFixed(2)}
