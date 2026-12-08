@@ -474,25 +474,50 @@ class IBEngine {
     const user = await User.findById(ibUserId)
     if (!user || !user.isIB) throw new Error('IB not found')
 
-    const wallet = await IBWallet.getOrCreateWallet(ibUserId)
-    
-    if (amount > wallet.balance) {
+    if (!(amount > 0)) throw new Error('Enter an amount greater than 0')
+
+    const ibWallet = await IBWallet.getOrCreateWallet(ibUserId)
+    if (amount > ibWallet.balance) {
       throw new Error('Insufficient IB wallet balance')
     }
 
-    // Deduct from IB wallet
-    await wallet.requestWithdrawal(amount)
-    
-    // Add to user's main wallet balance
-    user.walletBalance = (user.walletBalance || 0) + amount
-    await user.save()
+    // The money has to land in the Wallet collection: that is what the wallet
+    // page reads and what a withdrawal is paid from. It used to be added to
+    // User.walletBalance, a schema field no read path uses - every other
+    // walletBalance in the codebase is a response field built from
+    // wallet.balance - so the amount left the IB wallet and was never spendable
+    // anywhere. Nobody had used the transfer yet, so nothing was lost.
+    const Wallet = (await import('../models/Wallet.js')).default
+    const Transaction = (await import('../models/Transaction.js')).default
 
-    // Complete the withdrawal
-    await wallet.completeWithdrawal(amount)
+    let wallet = await Wallet.findOne({ userId: ibUserId })
+    if (!wallet) wallet = new Wallet({ userId: ibUserId, balance: 0 })
+
+    await ibWallet.requestWithdrawal(amount)
+    wallet.balance = (wallet.balance || 0) + amount
+    await wallet.save()
+    await ibWallet.completeWithdrawal(amount)
+
+    // Recorded so the transfer shows in the user's own history instead of the
+    // balance simply changing by itself.
+    await Transaction.create({
+      userId: ibUserId,
+      walletId: wallet._id,
+      type: 'IB_Transfer',
+      amount,
+      paymentMethod: 'Internal',
+      description: 'IB commission transferred to wallet',
+      status: 'Completed',
+      transactionRef: 'IB' + Date.now(),
+      processedAt: new Date()
+    })
+
+    console.log('[IB] ' + (user.email || ibUserId) + ' moved $' + amount +
+      ' to the main wallet. IB wallet left: $' + ibWallet.balance + ', wallet now: $' + wallet.balance)
 
     return {
-      ibWalletBalance: wallet.balance,
-      mainWalletBalance: user.walletBalance,
+      ibWalletBalance: ibWallet.balance,
+      mainWalletBalance: wallet.balance,
       withdrawnAmount: amount
     }
   }

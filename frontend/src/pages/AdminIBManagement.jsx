@@ -650,11 +650,16 @@ const AdminIBManagement = () => {
                       id={`plan-${app._id}`}
                       defaultValue=""
                     >
-                      <option value="" disabled>Select Plan</option>
+                      {/* The list already holds this broker's own plans, one of
+                          which is usually named "Default". A hardcoded "Default
+                          Plan" entry sent planId: null to mean the same plan by
+                          another route, so it appeared twice under two names. */}
+                      <option value="" disabled>
+                        {plans.length ? 'Select Plan' : 'No plans yet — create one in IB Plans'}
+                      </option>
                       {plans.map(plan => (
                         <option key={plan._id} value={plan._id}>{plan.name}</option>
                       ))}
-                      <option value="default">Default Plan</option>
                     </select>
                     <button
                       onClick={() => {
