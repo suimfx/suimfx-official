@@ -470,6 +470,7 @@ const AdminIBManagement = () => {
         {[
           { id: 'ibs', label: 'Active IBs', count: dashboard?.ibs?.active },
           { id: 'applications', label: 'Applications', count: applications.length },
+          { id: 'plans', label: 'IB Plans', count: plans.length },
           { id: 'levels', label: 'IB Levels', count: ibLevels.length, icon: Award },
           { id: 'transfer', label: 'Referral Transfer', icon: ArrowRightLeft },
           { id: 'settings', label: 'Settings' }

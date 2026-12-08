@@ -82,10 +82,26 @@ class IBEngine {
   }
 
   // Admin approve IB
-  async approveIB(userId, planId = null) {
+  async approveIB(userId, planId = null, approvingAdminId = undefined) {
     const user = await User.findById(userId)
     if (!user) throw new Error('User not found')
     if (!user.isIB) throw new Error('User is not an IB applicant')
+
+    // The list endpoints are tenant-scoped, so another broker's applicant never
+    // appears in the UI - but the write endpoint accepted any id, and the plan
+    // id was written through unchecked. Both are verified here instead.
+    if (approvingAdminId !== undefined) {
+      if (String(user.assignedAdmin || '') !== String(approvingAdminId || '')) {
+        throw new Error('This applicant belongs to another broker')
+      }
+      if (planId) {
+        const chosen = await IBPlan.findById(planId)
+        if (!chosen) throw new Error('Plan not found')
+        if (String(chosen.adminId || '') !== String(approvingAdminId || '')) {
+          throw new Error('That plan belongs to another broker')
+        }
+      }
+    }
 
     user.ibStatus = 'ACTIVE'
 
@@ -137,7 +153,7 @@ class IBEngine {
   }
 
   // Get IB chain for a trader (upline IBs)
-  async getIBChain(userId, maxLevels = 5) {
+  async getIBChain(userId, maxLevels = 10) {
     const chain = []
     let currentUser = await User.findById(userId)
     

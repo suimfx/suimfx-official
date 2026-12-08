@@ -277,7 +277,7 @@ router.put('/admin/approve/:userId', verifyAdminToken, async (req, res) => {
     const { userId } = req.params
     const { planId } = req.body
 
-    const user = await ibEngine.approveIB(userId, planId)
+    const user = await ibEngine.approveIB(userId, planId, req.admin?._id ?? null)
     res.json({
       success: true,
       message: 'IB approved successfully',
@@ -620,14 +620,33 @@ router.put('/admin/plans/:planId', verifyAdminToken, async (req, res) => {
     if (!plan) throw new Error('Plan not found')
 
     if (name) plan.name = name
-    if (description !== undefined) plan.description = description
     if (maxLevels) plan.maxLevels = maxLevels
     if (commissionType) plan.commissionType = commissionType
-    if (levelCommissions) plan.levelCommissions = levelCommissions
-    if (commissionSources) plan.commissionSources = commissionSources
-    if (minWithdrawalAmount !== undefined) plan.minWithdrawalAmount = minWithdrawalAmount
     if (isActive !== undefined) plan.isActive = isActive
-    if (isDefault !== undefined) plan.isDefault = isDefault
+
+    // The UI edits rates as { level1: n, level2: n, ... }; the schema stores
+    // levels: [{ level, rate }]. Writing the object straight onto the document
+    // is what made every rate edit a no-op. Rebuild the array the way POST does,
+    // across however many levels the plan is now configured for.
+    if (levelCommissions) {
+      const depth = plan.maxLevels || 3
+      const rebuilt = []
+      for (let i = 1; i <= depth; i++) {
+        rebuilt.push({ level: i, rate: Number(levelCommissions[`level${i}`]) || 0 })
+      }
+      plan.levels = rebuilt
+    } else if (maxLevels) {
+      // Depth changed on its own: keep the rates that exist, pad the rest with 0
+      // rather than leaving the new levels absent and silently unpaid.
+      const existing = new Map((plan.levels || []).map(l => [l.level, l.rate]))
+      const rebuilt = []
+      for (let i = 1; i <= plan.maxLevels; i++) {
+        rebuilt.push({ level: i, rate: existing.get(i) || 0 })
+      }
+      plan.levels = rebuilt
+    }
+
+    if (commissionSources) plan.source = commissionSources
 
     await plan.save()
 

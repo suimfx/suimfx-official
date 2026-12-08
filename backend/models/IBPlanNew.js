@@ -14,7 +14,9 @@ const ibPlanSchema = new mongoose.Schema({
     type: Number,
     required: true,
     min: 1,
-    max: 5,
+    // Raised from 5: a broker should be able to run as deep a programme as they
+    // configure. getIBChain walks to the deepest plan rather than a fixed 5.
+    max: 10,
     default: 3
   },
   commissionType: {
