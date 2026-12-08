@@ -189,6 +189,14 @@ class IBEngine {
         
         // Get IB's plan - always fetch fresh from DB
         let plan = await IBPlan.findById(ibUser.ibPlanId)
+        // A plan belongs to one broker. An IB carrying another broker's plan id
+        // would be paid at that broker's rates instead of their own, which is
+        // invisible while every plan is still the same 5/3/1 and wrong the
+        // moment one broker edits theirs.
+        if (plan && String(plan.adminId || '') !== String(ibUser.assignedAdmin || '')) {
+          console.log('IB Commission: IB ' + ibUser._id + ' holds a plan owned by another admin; using their own default instead')
+          plan = null
+        }
         if (!plan) {
           plan = await IBPlan.getDefaultPlan(ibUser.assignedAdmin || null)
         }

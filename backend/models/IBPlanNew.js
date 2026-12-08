@@ -62,9 +62,8 @@ ibPlanSchema.index({ name: 1, adminId: 1 }, { unique: true })
 
 // Get default plan (scoped to admin)
 ibPlanSchema.statics.getDefaultPlan = async function(adminId = null) {
-  const query = { name: 'Default', isActive: true }
-  if (adminId) query.adminId = adminId
-  let plan = await this.findOne(query)
+  // adminId: null is the platform's own default, not "any admin's".
+  let plan = await this.findOne({ name: 'Default', isActive: true, adminId: adminId || null })
   if (!plan) {
     plan = await this.create({
       name: 'Default',
