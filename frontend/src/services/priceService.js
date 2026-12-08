@@ -1,5 +1,6 @@
 // Price Service - uses backend API (TradeWatch powered)
 import { API_URL } from '../config/api'
+import { loadSpreads, applySpread, applySpreadAll } from './spreadMarkup'
 
 console.log('Price service initialized - using TradeWatch backend API')
 
@@ -56,8 +57,10 @@ class PriceService {
       if (!response.ok) throw new Error('Failed to fetch symbol price')
       const data = await response.json()
       if (data.success && data.price) {
-        this.prices.set(symbol, data.price)
-        return data.price
+        await loadSpreads()
+        const price = applySpread(symbol, data.price)
+        this.prices.set(symbol, price)
+        return price
       }
       return null
     } catch (error) {
@@ -79,10 +82,12 @@ class PriceService {
       const data = await response.json()
       
       if (data.success && data.prices) {
-        Object.entries(data.prices).forEach(([symbol, price]) => {
+        await loadSpreads()
+        const prices = applySpreadAll(data.prices)
+        Object.entries(prices).forEach(([symbol, price]) => {
           this.prices.set(symbol, price)
         })
-        return data.prices
+        return prices
       }
       return {}
     } catch (error) {

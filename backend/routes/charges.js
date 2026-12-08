@@ -74,6 +74,10 @@ router.get('/spreads', async (req, res) => {
     }
 
     for (const charge of charges) {
+      // A USER-level row belongs to one trader, and USER outranks every other
+      // level - without this, one trader's custom spread was displayed to every
+      // user of the tenant.
+      if (charge.level === 'USER' && String(charge.userId || '') !== String(userId || '')) continue
       if (charge.instrumentSymbol) {
         // Instrument-specific charge
         setSpread(charge.instrumentSymbol, charge)

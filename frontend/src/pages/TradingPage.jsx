@@ -9,6 +9,7 @@ import priceService from '../services/priceService'
 import binanceApiService from '../services/binanceApi'
 
 import priceStreamService from '../services/priceStream'
+import { loadSpreads } from '../services/spreadMarkup'
 
 import { showTradeToast } from '../components/TradeToast'
 
@@ -189,34 +190,7 @@ const TradingPage = () => {
 
   const [livePrices, setLivePrices] = useState({}) // Store live prices separately
 
-  const [adminSpreads, setAdminSpreads] = useState({}) // Store admin-set spreads
-  const adminSpreadsRef = useRef({}) // mirror for socket callbacks (avoids stale closure)
-
-  // The live feed is MID only. Split THIS user's admin spread (from /charges/spreads)
-  // around the mid so the displayed bid/ask reflect the user's admin's spread.
-  // Returns { bid: mid - d, ask: mid + d }; mid for both when no spread configured.
-  // Matches the backend tradeEngine execution math so display == fill.
-  const applyUserSpread = (symbol, mid) => {
-    if (!(mid > 0)) return { bid: mid, ask: mid }
-    const cfg = adminSpreadsRef.current?.[symbol]
-    const val = cfg?.spread
-    if (!(val > 0)) return { bid: mid, ask: mid }
-    // Mirror the backend's spreadInPriceUnits so display == fill. The old
-    // `mid >= 100 → val` branch mis-classified indices (price > 100 but not
-    // crypto, e.g. US30/GER40) as crypto. Crypto pairs end in USD (BTCUSD);
-    // indices do not — so gate the USD-direct branch on that.
-    let d
-    if (cfg.spreadType === 'PERCENTAGE') d = mid * (val / 100)
-    else if (symbol.includes('JPY')) d = val * 0.01
-    else if (/^(XAU|XAG|XPT|XPD)/.test(symbol)) d = val * 0.01
-    else if (mid >= 100 && symbol.endsWith('USD')) d = val                // crypto — USD directly
-    else d = val * 0.0001                                                 // forex + indices
-    // Configured value is the TOTAL spread → split half each side around the mid.
-    const half = d / 2
-    return { bid: mid - half, ask: mid + half }
-  }
-
-  
+  const [adminSpreads, setAdminSpreads] = useState({}) // configured values, for the watchlist label
 
   // History filter states
 
@@ -446,9 +420,9 @@ const TradingPage = () => {
 
     fetchLivePrices()
 
-    // Fetch admin-set spreads
-
-    fetchAdminSpreads()
+    // Configured values for the watchlist's spread label; the quotes
+    // themselves are marked up in services/spreadMarkup.js.
+    loadSpreads().then(cfg => setAdminSpreads({ ...cfg }))
 
     
 
@@ -628,9 +602,7 @@ const TradingPage = () => {
 
         if (priceData && priceData.bid && priceData.bid > 0) {
 
-          const mid = priceData.bid // feed is MID only
-
-          const { bid, ask } = applyUserSpread(inst.symbol, mid)
+          const { bid, ask, mid } = priceData
 
           return { ...inst, bid, ask, spread: Math.abs(ask - bid), mid }
 
@@ -648,9 +620,7 @@ const TradingPage = () => {
 
       if (selectedPrice && selectedPrice.bid && selectedPrice.bid > 0) {
 
-        const mid = selectedPrice.bid // feed is MID only
-
-        const { bid, ask } = applyUserSpread(selectedInstrument.symbol, mid)
+        const { bid, ask, mid } = selectedPrice
 
         setSelectedInstrument(prev => ({
 
@@ -998,9 +968,7 @@ const TradingPage = () => {
 
           if (priceData && priceData.bid) {
 
-            const mid = priceData.bid // feed is MID only
-
-            const { bid, ask } = applyUserSpread(inst.symbol, mid)
+            const { bid, ask, mid } = priceData
 
             return {
 
@@ -1032,9 +1000,7 @@ const TradingPage = () => {
 
           if (priceData && priceData.bid) {
 
-            const mid = priceData.bid // feed is MID only
-
-            const { bid, ask } = applyUserSpread(prev.symbol, mid)
+            const { bid, ask, mid } = priceData
 
             return {
 
@@ -1066,9 +1032,7 @@ const TradingPage = () => {
 
           if (priceData && priceData.bid) {
 
-            const mid = priceData.bid // feed is MID only
-
-            const { bid, ask } = applyUserSpread(tab.symbol, mid)
+            const { bid, ask, mid } = priceData
 
             return {
 
@@ -1203,36 +1167,6 @@ const TradingPage = () => {
     if (['BTCUSD', 'ETHUSD', 'LTCUSD', 'XRPUSD', 'BCHUSD'].includes(symbol)) return 'Crypto'
 
     return 'Forex'
-
-  }
-
-
-
-  // Fetch admin-set spreads for instruments
-
-  const fetchAdminSpreads = async () => {
-
-    try {
-
-      const u = JSON.parse(localStorage.getItem('user') || '{}')
-      const adminParam = u.assignedAdmin ? `?adminId=${u.assignedAdmin}` : ''
-      const res = await fetch(`${API_URL}/charges/spreads${adminParam}`)
-
-      const data = await res.json()
-
-      if (data.success) {
-
-        setAdminSpreads(data.spreads || {})
-
-        adminSpreadsRef.current = data.spreads || {}
-
-      }
-
-    } catch (error) {
-
-      console.error('Error fetching admin spreads:', error)
-
-    }
 
   }
 

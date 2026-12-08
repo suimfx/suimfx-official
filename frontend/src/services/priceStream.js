@@ -1,6 +1,7 @@
 // Institutional-grade real-time price streaming service using Socket.IO
 import { io } from 'socket.io-client'
 import { API_BASE_URL } from '../config/api'
+import { loadSpreads, applySpread, applySpreadAll } from './spreadMarkup'
 
 const SOCKET_URL = API_BASE_URL
 
@@ -17,6 +18,9 @@ class PriceStreamService {
   }
 
   connect() {
+    // The feed is MID-only; this pulls the tenant's markup so every tick we
+    // hand on carries the broker's spread.
+    loadSpreads()
     // Reuse a socket that is still connecting. Pages subscribe to prices, SL/TP
     // and account events back to back on mount; creating a fresh socket for each
     // left the earlier ones connected with duplicate handlers, and an account
@@ -51,7 +55,7 @@ class PriceStreamService {
 
       // Update local price cache
       if (prices) {
-        this.prices = { ...this.prices, ...prices }
+        this.prices = { ...this.prices, ...applySpreadAll(prices) }
       }
 
       // Notify all subscribers
@@ -68,7 +72,7 @@ class PriceStreamService {
     this.socket.on('priceUpdate', (data) => {
       const { symbol, price } = data
       if (symbol && price) {
-        this.prices[symbol] = price
+        this.prices[symbol] = applySpread(symbol, price)
         // Notify subscribers immediately for tick-to-tick
         this.subscribers.forEach((callback, id) => {
           try {
