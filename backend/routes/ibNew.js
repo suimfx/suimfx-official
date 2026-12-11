@@ -761,17 +761,56 @@ router.post('/admin/transfer-referrals', verifyAdminToken, async (req, res) => {
 // GET /api/ib/admin/dashboard - Admin dashboard stats
 router.get('/admin/dashboard', verifyAdminToken, async (req, res) => {
   try {
+    const { from, to, ibUserId } = req.query
+
     let userFilter = { isIB: true }
     let walletFilter = {}
     let commissionFilter = { status: 'CREDITED' }
-    
+    let referralFilter = {}
+
     // Filter by admin's users (both ADMIN and SUPER_ADMIN)
     const dashUserIds = await getAdminUserIds(req.admin)
     if (dashUserIds) {
       userFilter._id = { $in: dashUserIds }
       walletFilter.ibUserId = { $in: dashUserIds }
       commissionFilter.ibUserId = { $in: dashUserIds }
+      referralFilter.referredBy = { $in: dashUserIds }
+    } else {
+      referralFilter.referredBy = { $ne: null }
     }
+
+    // An IB filter has to stay inside the tenant, or one broker could read
+    // another broker's commission totals by passing their IB's id.
+    if (ibUserId) {
+      if (!mongoose.Types.ObjectId.isValid(ibUserId)) {
+        return res.status(400).json({ success: false, message: 'Invalid IB id' })
+      }
+      if (dashUserIds && !dashUserIds.some(id => String(id) === String(ibUserId))) {
+        return res.status(403).json({ success: false, message: 'That IB does not belong to you' })
+      }
+      const scoped = new mongoose.Types.ObjectId(ibUserId)
+      walletFilter.ibUserId = scoped
+      commissionFilter.ibUserId = scoped
+      referralFilter.referredBy = scoped
+    }
+
+    // Date range: `to` covers the whole day the admin picked.
+    const range = {}
+    if (from) range.$gte = new Date(from)
+    if (to) {
+      const end = new Date(to)
+      // A bare YYYY-MM-DD means "that whole day"; the admin UI sends an exact
+      // instant for the end of its own local day, which needs no rounding.
+      if (/^\d{4}-\d{2}-\d{2}$/.test(String(to))) end.setHours(23, 59, 59, 999)
+      range.$lte = end
+    }
+    if (range.$gte || range.$lte) {
+      commissionFilter.createdAt = range
+      referralFilter.createdAt = range
+    }
+
+    const startOfToday = new Date()
+    startOfToday.setHours(0, 0, 0, 0)
     
     const totalIBs = await User.countDocuments(userFilter)
     const activeIBs = await User.countDocuments({ ...userFilter, ibStatus: 'ACTIVE' })
@@ -800,14 +839,34 @@ router.get('/admin/dashboard', verifyAdminToken, async (req, res) => {
       }
     ])
 
+    // Today's commission ignores the picked range (it is the "today" line under
+    // the total) but keeps the IB filter.
+    const todayStats = await IBCommission.aggregate([
+      { $match: { ...commissionFilter, createdAt: { $gte: startOfToday } } },
+      { $group: { _id: null, totalCommission: { $sum: '$commissionAmount' } } }
+    ])
+
+    // Pending withdrawals are a current state, not something that happened in a
+    // date range, so no range is applied here.
+    const pendingStats = await IBWallet.aggregate([
+      { $match: { ...walletFilter, pendingWithdrawal: { $gt: 0 } } },
+      { $group: { _id: null, totalPending: { $sum: '$pendingWithdrawal' }, count: { $sum: 1 } } }
+    ])
+
+    const totalReferrals = await User.countDocuments(referralFilter)
+
     res.json({
       success: true,
       stats: {
         totalIBs,
         activeIBs,
         pendingIBs,
+        totalReferrals,
         totalCommissionPaid: commissionStats[0]?.totalCommission || 0,
         totalTradesWithCommission: commissionStats[0]?.totalTrades || 0,
+        todayCommission: todayStats[0]?.totalCommission || 0,
+        pendingWithdrawalAmount: pendingStats[0]?.totalPending || 0,
+        pendingWithdrawalCount: pendingStats[0]?.count || 0,
         totalIBWalletBalance: walletStats[0]?.totalBalance || 0,
         totalIBEarnings: walletStats[0]?.totalEarned || 0,
         totalIBWithdrawals: walletStats[0]?.totalWithdrawn || 0

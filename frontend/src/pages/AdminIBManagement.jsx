@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import AdminLayout from '../components/AdminLayout'
 import { API_URL } from '../config/api'
 import { 
@@ -19,6 +19,7 @@ import {
   ArrowRightLeft,
   UserPlus,
   Award,
+  Calendar,
   Trophy,
   Crown,
   Target
@@ -58,6 +59,12 @@ const AdminIBManagement = () => {
   const [editingLevel, setEditingLevel] = useState(null)
   
   // IB Details Modal states
+  // Commission / withdrawal filters. The ref mirrors them so the 10s
+  // auto-refresh below asks for the range the admin picked, not the empty one
+  // it captured at mount.
+  const [statsFilter, setStatsFilter] = useState({ from: '', to: '', ibUserId: '' })
+  const statsFilterRef = useRef(statsFilter)
+
   const [showIBModal, setShowIBModal] = useState(false)
   const [viewingIB, setViewingIB] = useState(null)
   const [ibCommission, setIbCommission] = useState('')
@@ -65,7 +72,11 @@ const AdminIBManagement = () => {
   const [savingIB, setSavingIB] = useState(false)
 
   useEffect(() => {
+    statsFilterRef.current = statsFilter
     fetchDashboard()
+  }, [statsFilter])
+
+  useEffect(() => {
     fetchIBs()
     fetchApplications()
     fetchPlans()
@@ -155,18 +166,28 @@ const AdminIBManagement = () => {
 
   const fetchDashboard = async () => {
     try {
-      const res = await fetch(`${API_URL}/ib/admin/dashboard`, { headers: getAuthHeaders() })
+      const f = statsFilterRef.current || {}
+      const q = new URLSearchParams()
+      if (f.from) q.set('from', new Date(`${f.from}T00:00:00`).toISOString())
+      if (f.to) q.set('to', new Date(`${f.to}T23:59:59.999`).toISOString())
+      if (f.ibUserId) q.set('ibUserId', f.ibUserId)
+      const res = await fetch(`${API_URL}/ib/admin/dashboard${q.toString() ? `?${q}` : ''}`, { headers: getAuthHeaders() })
       const data = await res.json()
       // Handle both old format (data.dashboard) and new format (data.stats)
       if (data.stats) {
         setDashboard({
           ibs: { total: data.stats.totalIBs, active: data.stats.activeIBs, pending: data.stats.pendingIBs },
-          referrals: { total: 0 },
+          referrals: { total: data.stats.totalReferrals || 0 },
           commissions: { 
             total: { totalCommission: data.stats.totalCommissionPaid || 0 },
-            today: { totalCommission: 0 }
+            today: { totalCommission: data.stats.todayCommission || 0 }
           },
-          withdrawals: { pending: { totalPending: 0, count: 0 } }
+          withdrawals: {
+            pending: {
+              totalPending: data.stats.pendingWithdrawalAmount || 0,
+              count: data.stats.pendingWithdrawalCount || 0
+            }
+          }
         })
       } else if (data.dashboard) {
         setDashboard(data.dashboard)
@@ -422,6 +443,29 @@ const AdminIBManagement = () => {
     setSavingIB(false)
   }
 
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+  const setLastDays = (n) => {
+    const from = new Date()
+    from.setDate(from.getDate() - (n - 1))
+    setStatsFilter(f => ({ ...f, from: ymd(from), to: ymd(new Date()) }))
+  }
+
+  const setThisMonth = () => {
+    const now = new Date()
+    setStatsFilter(f => ({ ...f, from: ymd(new Date(now.getFullYear(), now.getMonth(), 1)), to: ymd(now) }))
+  }
+
+  const rangeLabel = statsFilter.from || statsFilter.to
+    ? `${statsFilter.from || 'start'} to ${statsFilter.to || 'today'}`
+    : 'All time'
+  const selectedIBName = statsFilter.ibUserId
+    ? (() => {
+        const ib = ibs.find(x => String(x._id) === String(statsFilter.ibUserId))
+        return ib ? `${ib.firstName || ''} ${ib.lastName || ''}`.trim() || ib.email : 'Selected IB'
+      })()
+    : 'All IBs'
+
   const filteredIBs = ibs.filter(ib => 
     ib.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     ib.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -430,6 +474,66 @@ const AdminIBManagement = () => {
 
   return (
     <AdminLayout title="IB Management" subtitle="Manage Introducing Brokers and partners">
+      {/* Commission filters - the numbers below are read date-wise and IB-wise */}
+      <div className="bg-dark-800 rounded-xl p-4 border border-gray-800 mb-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-gray-500 text-xs mb-1">IB</label>
+            <select
+              value={statsFilter.ibUserId}
+              onChange={e => setStatsFilter(f => ({ ...f, ibUserId: e.target.value }))}
+              className="w-full bg-dark-700 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm focus:border-blue-500 outline-none"
+            >
+              <option value="">All IBs</option>
+              {ibs.map(ib => (
+                <option key={ib._id} value={ib._id}>
+                  {`${ib.firstName || ''} ${ib.lastName || ''}`.trim() || ib.email}{ib.referralCode ? ` (${ib.referralCode})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="min-w-[150px]">
+            <label className="block text-gray-500 text-xs mb-1">From</label>
+            <input
+              type="date"
+              value={statsFilter.from}
+              max={statsFilter.to || undefined}
+              onChange={e => setStatsFilter(f => ({ ...f, from: e.target.value }))}
+              className="w-full bg-dark-700 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm focus:border-blue-500 outline-none"
+            />
+          </div>
+          <div className="min-w-[150px]">
+            <label className="block text-gray-500 text-xs mb-1">To</label>
+            <input
+              type="date"
+              value={statsFilter.to}
+              min={statsFilter.from || undefined}
+              onChange={e => setStatsFilter(f => ({ ...f, to: e.target.value }))}
+              className="w-full bg-dark-700 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm focus:border-blue-500 outline-none"
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => setLastDays(1)} className="px-3 py-2 bg-dark-700 hover:bg-dark-600 text-gray-300 rounded-lg text-xs transition-colors">Today</button>
+            <button onClick={() => setLastDays(7)} className="px-3 py-2 bg-dark-700 hover:bg-dark-600 text-gray-300 rounded-lg text-xs transition-colors">7 days</button>
+            <button onClick={() => setLastDays(30)} className="px-3 py-2 bg-dark-700 hover:bg-dark-600 text-gray-300 rounded-lg text-xs transition-colors">30 days</button>
+            <button onClick={setThisMonth} className="px-3 py-2 bg-dark-700 hover:bg-dark-600 text-gray-300 rounded-lg text-xs transition-colors">This month</button>
+            <button
+              onClick={() => setStatsFilter({ from: '', to: '', ibUserId: '' })}
+              className="px-3 py-2 bg-dark-700 hover:bg-dark-600 text-gray-400 rounded-lg text-xs transition-colors"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 mt-3">
+          <Calendar size={14} className="text-gray-600" />
+          <p className="text-gray-500 text-xs">
+            Showing <span className="text-gray-300">{selectedIBName}</span> · <span className="text-gray-300">{rangeLabel}</span>
+            <span className="text-gray-600"> — Pending Withdrawals is a live balance, so only the IB filter changes it.</span>
+          </p>
+        </div>
+      </div>
+
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="bg-dark-800 rounded-xl p-5 border border-gray-800">
@@ -446,6 +550,7 @@ const AdminIBManagement = () => {
             <p className="text-gray-500 text-sm">Total Referrals</p>
           </div>
           <p className="text-white text-2xl font-bold">{dashboard?.referrals?.total || 0}</p>
+          <p className="text-gray-600 text-[11px] mt-1 truncate">{selectedIBName} · {rangeLabel}</p>
         </div>
         <div className="bg-dark-800 rounded-xl p-5 border border-gray-800">
           <div className="flex items-center gap-2 mb-2">
@@ -454,6 +559,7 @@ const AdminIBManagement = () => {
           </div>
           <p className="text-white text-2xl font-bold">${(dashboard?.commissions?.total?.totalCommission || 0).toFixed(2)}</p>
           <p className="text-green-500 text-xs mt-1">Today: ${(dashboard?.commissions?.today?.totalCommission || 0).toFixed(2)}</p>
+          <p className="text-gray-600 text-[11px] mt-1 truncate">{selectedIBName} · {rangeLabel}</p>
         </div>
         <div className="bg-dark-800 rounded-xl p-5 border border-gray-800">
           <div className="flex items-center gap-2 mb-2">
@@ -462,6 +568,7 @@ const AdminIBManagement = () => {
           </div>
           <p className="text-white text-2xl font-bold">${(dashboard?.withdrawals?.pending?.totalPending || 0).toFixed(2)}</p>
           <p className="text-gray-500 text-xs mt-1">{dashboard?.withdrawals?.pending?.count || 0} requests</p>
+          <p className="text-gray-600 text-[11px] mt-1 truncate">{selectedIBName}</p>
         </div>
       </div>
 
