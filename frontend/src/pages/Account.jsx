@@ -1066,19 +1066,19 @@ const Account = () => {
                         <RefreshCw size={isMobile ? 12 : 16} /> Reset
                       </button>
                     ) : (
-                      // Real account - show Deposit/Withdraw/Transfer
+                      // Real account - money in from the wallet, back to the wallet, or across accounts
                       <>
                         <button
                           onClick={() => { setSelectedAccount(account); setShowTransferModal(true); }}
                           className={`flex-1 flex items-center justify-center gap-1 ${isMobile ? 'py-2 text-xs' : 'py-3'} transition-colors border-l ${isDarkMode ? 'text-gray-400 hover:text-white hover:bg-dark-700 border-gray-800' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 border-gray-200'}`}
                         >
-                          <Plus size={isMobile ? 12 : 16} /> Deposit
+                          <Plus size={isMobile ? 12 : 16} /> Invest
                         </button>
                         <button
                           onClick={() => { setSelectedAccount(account); setShowWithdrawModal(true); }}
                           className={`flex-1 flex items-center justify-center gap-1 ${isMobile ? 'py-2 text-xs' : 'py-3'} transition-colors border-l ${isDarkMode ? 'text-gray-400 hover:text-white hover:bg-dark-700 border-gray-800' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100 border-gray-200'}`}
                         >
-                          <Minus size={isMobile ? 12 : 16} /> Withdraw
+                          <Minus size={isMobile ? 12 : 16} /> {isMobile ? 'To Wallet' : 'Transfer to Wallet'}
                         </button>
                         <button
                           onClick={() => { setSelectedAccount(account); setShowAccountTransferModal(true); }}
@@ -1333,7 +1333,7 @@ const Account = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className={`rounded-xl p-6 w-full max-w-md border ${isDarkMode ? 'bg-dark-800 border-gray-700' : 'bg-white border-gray-300'}`}>
             <div className="flex items-center justify-between mb-6">
-              <h3 className={`font-semibold text-lg ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Transfer to Account</h3>
+              <h3 className={`font-semibold text-lg ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Invest in Account</h3>
               <button 
                 onClick={() => {
                   setShowTransferModal(false)
@@ -1413,7 +1413,7 @@ const Account = () => {
                 onClick={handleTransferFunds}
                 className="flex-1 bg-accent-green text-black font-medium py-3 rounded-lg hover:bg-accent-green/90 transition-colors"
               >
-                Transfer Funds
+                Invest
               </button>
             </div>
           </div>
@@ -1425,7 +1425,7 @@ const Account = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className={`rounded-xl p-6 w-full max-w-md border ${isDarkMode ? 'bg-dark-800 border-gray-700' : 'bg-white border-gray-300'}`}>
             <div className="flex items-center justify-between mb-6">
-              <h3 className={`font-semibold text-lg ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Withdraw to Main Wallet</h3>
+              <h3 className={`font-semibold text-lg ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Transfer to Main Wallet</h3>
               <button 
                 onClick={() => {
                   setShowWithdrawModal(false)
@@ -1498,7 +1498,7 @@ const Account = () => {
                 onClick={handleWithdrawFromAccount}
                 className="flex-1 bg-accent-green text-black font-medium py-3 rounded-lg hover:bg-accent-green/90 transition-colors"
               >
-                Withdraw
+                Transfer to Wallet
               </button>
             </div>
           </div>
