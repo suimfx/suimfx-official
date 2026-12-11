@@ -161,17 +161,13 @@ const AdminBannerManagement = () => {
   }
 
   return (
-    <AdminLayout>
-      <div className="p-6">
+    <AdminLayout title="Banner Management" subtitle="Manage promotional banners for user dashboard">
+      <div>
         {/* Header */}
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-white">Banner Management</h1>
-            <p className="text-gray-400 mt-1">Manage promotional banners for user dashboard</p>
-          </div>
+        <div className="flex justify-end items-center mb-6">
           <button
             onClick={openAddModal}
-            className="flex items-center gap-2 bg-[#CFF12F] text-black px-4 py-2 rounded-lg font-semibold hover:bg-[#b8d929] transition-colors"
+            className="flex items-center gap-2 bg-blue-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-600 transition-colors"
           >
             <Plus size={20} />
             Add Banner
@@ -180,7 +176,7 @@ const AdminBannerManagement = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div className="bg-[#1a1a1a] rounded-xl p-4 border border-gray-800">
+          <div className="bg-dark-700 rounded-xl p-4 border border-dark-500">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-blue-500/20 rounded-lg">
                 <Image className="text-blue-500" size={24} />
@@ -191,7 +187,7 @@ const AdminBannerManagement = () => {
               </div>
             </div>
           </div>
-          <div className="bg-[#1a1a1a] rounded-xl p-4 border border-gray-800">
+          <div className="bg-dark-700 rounded-xl p-4 border border-dark-500">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-green-500/20 rounded-lg">
                 <Eye className="text-green-500" size={24} />
@@ -202,7 +198,7 @@ const AdminBannerManagement = () => {
               </div>
             </div>
           </div>
-          <div className="bg-[#1a1a1a] rounded-xl p-4 border border-gray-800">
+          <div className="bg-dark-700 rounded-xl p-4 border border-dark-500">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-red-500/20 rounded-lg">
                 <EyeOff className="text-red-500" size={24} />
@@ -216,8 +212,8 @@ const AdminBannerManagement = () => {
         </div>
 
         {/* Banners Grid */}
-        <div className="bg-[#1a1a1a] rounded-xl border border-gray-800">
-          <div className="p-4 border-b border-gray-800">
+        <div className="bg-dark-700 rounded-xl border border-dark-500">
+          <div className="p-4 border-b border-dark-500">
             <h2 className="text-lg font-semibold text-white">All Banners</h2>
           </div>
           
@@ -231,8 +227,8 @@ const AdminBannerManagement = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
               {banners.map((banner) => (
-                <div key={banner._id} className="bg-[#0d0d0d] rounded-lg border border-gray-700 overflow-hidden">
-                  <div className="relative aspect-[16/9] bg-gray-800">
+                <div key={banner._id} className="bg-dark-900 rounded-lg border border-dark-500 overflow-hidden">
+                  <div className="relative aspect-[16/9] bg-dark-600">
                     <img
                       src={`${API_BASE_URL}${banner.imageUrl}`}
                       alt={banner.title}
@@ -263,7 +259,7 @@ const AdminBannerManagement = () => {
                           className={`p-2 rounded-lg transition-colors ${
                             banner.isActive 
                               ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30' 
-                              : 'bg-gray-700 text-gray-400 hover:bg-gray-600'
+                              : 'bg-dark-600 text-gray-400 hover:bg-dark-500'
                           }`}
                           title={banner.isActive ? 'Deactivate' : 'Activate'}
                         >
@@ -295,8 +291,8 @@ const AdminBannerManagement = () => {
         {/* Add/Edit Modal */}
         {showModal && (
           <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-            <div className="bg-[#1a1a1a] rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-              <div className="p-6 border-b border-gray-800">
+            <div className="bg-dark-700 rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+              <div className="p-6 border-b border-dark-500">
                 <h2 className="text-xl font-bold text-white">
                   {editingBanner ? 'Edit Banner' : 'Add New Banner'}
                 </h2>
@@ -306,7 +302,7 @@ const AdminBannerManagement = () => {
                 {/* Image Upload */}
                 <div>
                   <label className="block text-gray-400 text-sm mb-2">Banner Image *</label>
-                  <div className="border-2 border-dashed border-gray-700 rounded-lg p-4 text-center">
+                  <div className="border-2 border-dashed border-dark-500 rounded-lg p-4 text-center">
                     {imagePreview ? (
                       <div className="relative">
                         <img src={imagePreview} alt="Preview" className="max-h-48 mx-auto rounded-lg" />
@@ -344,7 +340,7 @@ const AdminBannerManagement = () => {
                     type="text"
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full bg-[#0d0d0d] border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#CFF12F]"
+                    className="w-full bg-dark-900 border border-dark-500 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500"
                     placeholder="Enter banner title"
                     required
                   />
@@ -357,7 +353,7 @@ const AdminBannerManagement = () => {
                     type="url"
                     value={formData.link}
                     onChange={(e) => setFormData({ ...formData, link: e.target.value })}
-                    className="w-full bg-[#0d0d0d] border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#CFF12F]"
+                    className="w-full bg-dark-900 border border-dark-500 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500"
                     placeholder="https://example.com"
                   />
                 </div>
@@ -369,7 +365,7 @@ const AdminBannerManagement = () => {
                     type="number"
                     value={formData.order}
                     onChange={(e) => setFormData({ ...formData, order: parseInt(e.target.value) || 0 })}
-                    className="w-full bg-[#0d0d0d] border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#CFF12F]"
+                    className="w-full bg-dark-900 border border-dark-500 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500"
                     placeholder="0"
                     min="0"
                   />
@@ -383,7 +379,7 @@ const AdminBannerManagement = () => {
                       type="date"
                       value={formData.startDate}
                       onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                      className="w-full bg-[#0d0d0d] border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#CFF12F]"
+                      className="w-full bg-dark-900 border border-dark-500 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500"
                     />
                   </div>
                   <div>
@@ -392,7 +388,7 @@ const AdminBannerManagement = () => {
                       type="date"
                       value={formData.endDate}
                       onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                      className="w-full bg-[#0d0d0d] border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#CFF12F]"
+                      className="w-full bg-dark-900 border border-dark-500 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500"
                     />
                   </div>
                 </div>
@@ -404,7 +400,7 @@ const AdminBannerManagement = () => {
                     type="button"
                     onClick={() => setFormData({ ...formData, isActive: !formData.isActive })}
                     className={`w-12 h-6 rounded-full transition-colors ${
-                      formData.isActive ? 'bg-[#CFF12F]' : 'bg-gray-700'
+                      formData.isActive ? 'bg-blue-500' : 'bg-dark-600'
                     }`}
                   >
                     <div className={`w-5 h-5 bg-white rounded-full transition-transform ${
@@ -421,14 +417,14 @@ const AdminBannerManagement = () => {
                       setShowModal(false)
                       resetForm()
                     }}
-                    className="flex-1 bg-gray-700 text-white py-3 rounded-lg font-semibold hover:bg-gray-600 transition-colors"
+                    className="flex-1 bg-dark-600 text-white py-3 rounded-lg font-semibold hover:bg-dark-500 transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={loading || (!imageFile && !editingBanner)}
-                    className="flex-1 bg-[#CFF12F] text-black py-3 rounded-lg font-semibold hover:bg-[#b8d929] transition-colors disabled:opacity-50"
+                    className="flex-1 bg-blue-500 text-white py-3 rounded-lg font-semibold hover:bg-blue-600 transition-colors disabled:opacity-50"
                   >
                     {loading ? 'Saving...' : editingBanner ? 'Update Banner' : 'Add Banner'}
                   </button>
