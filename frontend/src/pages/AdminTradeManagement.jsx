@@ -442,6 +442,10 @@ const AdminTradeManagement = () => {
     }
   }
 
+  const fmtTradeTime = (d) => d
+    ? new Date(d).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : '-'
+
   const filteredTrades = trades.filter(trade => {
     const matchesSearch = trade.tradeId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       trade.symbol?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -659,8 +663,20 @@ const AdminTradeManagement = () => {
                       <p className="text-white">{trade.quantity}</p>
                     </div>
                     <div>
-                      <p className="text-gray-500">Open Price</p>
+                      <p className="text-gray-500">Open</p>
                       <p className="text-white">${trade.openPrice?.toFixed(5)}</p>
+                      <p className="text-gray-500 text-xs">{fmtTradeTime(trade.createdAt)}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-500">Close</p>
+                      {trade.closePrice ? (
+                        <>
+                          <p className="text-white">${trade.closePrice?.toFixed(5)}</p>
+                          <p className="text-gray-500 text-xs">{fmtTradeTime(trade.closedAt)}</p>
+                        </>
+                      ) : (
+                        <p className="text-gray-600">Still open</p>
+                      )}
                     </div>
                     <div>
                       <p className="text-gray-500">Live P&L</p>
@@ -700,7 +716,8 @@ const AdminTradeManagement = () => {
                     <th className="text-left text-gray-500 text-sm font-medium py-3 px-4">Symbol</th>
                     <th className="text-left text-gray-500 text-sm font-medium py-3 px-4">Side</th>
                     <th className="text-left text-gray-500 text-sm font-medium py-3 px-4">Lots</th>
-                    <th className="text-left text-gray-500 text-sm font-medium py-3 px-4">Open Price</th>
+                    <th className="text-left text-gray-500 text-sm font-medium py-3 px-4">Open</th>
+                    <th className="text-left text-gray-500 text-sm font-medium py-3 px-4">Close</th>
                     <th className="text-left text-gray-500 text-sm font-medium py-3 px-4">P&L</th>
                     <th className="text-left text-gray-500 text-sm font-medium py-3 px-4">Status</th>
                     <th className="text-left text-gray-500 text-sm font-medium py-3 px-4">Actions</th>
@@ -722,7 +739,20 @@ const AdminTradeManagement = () => {
                         </span>
                       </td>
                       <td className="py-4 px-4 text-white">{trade.quantity}</td>
-                      <td className="py-4 px-4 text-gray-400">${trade.openPrice?.toFixed(5)}</td>
+                      <td className="py-4 px-4">
+                        <p className="text-gray-300">${trade.openPrice?.toFixed(5)}</p>
+                        <p className="text-gray-500 text-xs whitespace-nowrap">{fmtTradeTime(trade.createdAt)}</p>
+                      </td>
+                      <td className="py-4 px-4">
+                        {trade.closePrice ? (
+                          <>
+                            <p className="text-gray-300">${trade.closePrice?.toFixed(5)}</p>
+                            <p className="text-gray-500 text-xs whitespace-nowrap">{fmtTradeTime(trade.closedAt)}</p>
+                          </>
+                        ) : (
+                          <p className="text-gray-600">Still open</p>
+                        )}
+                      </td>
                       <td className={`py-4 px-4 font-medium ${calculateFloatingPnl(trade) >= 0 ? 'text-green-500' : 'text-red-500'}`}>
                         {calculateFloatingPnl(trade) >= 0 ? '+' : ''}${calculateFloatingPnl(trade).toFixed(2)}
                       </td>
