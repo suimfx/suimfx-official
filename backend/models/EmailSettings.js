@@ -62,6 +62,12 @@ const emailSettingsSchema = new mongoose.Schema({
   otpExpiryMinutes: {
     type: Number,
     default: 10
+  },
+  // Weekly trading statement, Monday 09:00 IST. Off unless a broker asks for
+  // it: it mails every active user of that tenant, through that tenant's SMTP.
+  weeklyStatementEnabled: {
+    type: Boolean,
+    default: false
   }
 }, { timestamps: true })
 

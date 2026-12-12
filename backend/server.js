@@ -47,6 +47,7 @@ import fs from 'fs'
 import { fileURLToPath } from 'url'
 import copyTradingEngine from './services/copyTradingEngine.js'
 import tradeEngine from './services/tradeEngine.js'
+import { runWeeklyStatements } from './services/weeklyStatementService.js'
 import propTradingEngine from './services/propTradingEngine.js'
 import lpPriceService from './services/lpPriceService.js'
 import { startInfowayFeed, stopInfowayFeed } from './services/infowayFeed.js'
@@ -705,6 +706,19 @@ httpServer.listen(PORT, () => {
   })
   console.log('[CRON] Daily commission calculation scheduled for 23:59 UTC')
   
+  // Weekly trading statement - Monday 09:00 IST, covering the week just closed
+  cron.schedule('0 9 * * 1', async () => {
+    console.log('[CRON] Sending weekly trading statements...')
+    try {
+      await runWeeklyStatements()
+    } catch (error) {
+      console.error('[CRON] Error sending weekly statements:', error)
+    }
+  }, {
+    timezone: 'Asia/Kolkata'
+  })
+  console.log('[CRON] Weekly trading statement scheduled for Monday 09:00 IST')
+
   // Schedule daily swap application for all open trades
   cron.schedule('0 22 * * *', async () => {
     console.log('[CRON] Applying daily swap to all open trades...')
