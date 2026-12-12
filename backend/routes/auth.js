@@ -137,7 +137,13 @@ router.post('/verify-otp', async (req, res) => {
 // GET /api/auth/otp-settings - Check if OTP is enabled
 router.get('/otp-settings', async (req, res) => {
   try {
-    const otpEnabled = await isOTPEnabled()
+    // Resolve the tenant, like /send-otp and /signup already do. Without it a
+    // broker who turned signup OTP on was told "disabled" here (the platform
+    // row), so the page skipped the OTP step - and the signup POST, which does
+    // resolve the tenant, then rejected every account for an unverified email.
+    const { adminSlug, referralCode } = req.query
+    const adminId = (await resolveSignupAdminId(adminSlug, referralCode)) || req.tenantAdmin?._id || null
+    const otpEnabled = await isOTPEnabled(adminId)
     res.json({ success: true, otpEnabled })
   } catch (error) {
     res.status(500).json({ success: false, message: error.message })

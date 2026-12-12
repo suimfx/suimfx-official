@@ -138,7 +138,10 @@ const Signup = () => {
   useEffect(() => {
     const checkOtpSettings = async () => {
       try {
-        const res = await fetch(`${API_URL}/auth/otp-settings`)
+        // A referral code identifies the broker when the page is not on their
+        // own domain; on their domain the server resolves it from the host.
+        const q = referralCode ? `?referralCode=${encodeURIComponent(referralCode)}` : ''
+        const res = await fetch(`${API_URL}/auth/otp-settings${q}`)
         const data = await res.json()
         if (data.success) {
           setOtpRequired(data.otpEnabled)
@@ -148,7 +151,7 @@ const Signup = () => {
       }
     }
     checkOtpSettings()
-  }, [])
+  }, [referralCode])
 
   // Send OTP
   const handleSendOtp = async () => {
