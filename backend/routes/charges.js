@@ -39,8 +39,13 @@ router.get('/spreads', async (req, res) => {
       ]
     }
     
+    // Newest first, exactly as getChargesForTrade reads them. A broker who
+    // saved the spread and the commission on separate days has more than one
+    // row for the same instrument, and without this the oldest one won: the
+    // engine charged the commission they had just set while the app showed the
+    // zero they set a week earlier.
     const charges = await Charges.find(spreadQuery)
-      .sort({ level: 1 })
+      .sort({ createdAt: -1 })
     
     // Build a map of symbol -> spread (respecting hierarchy)
     const spreadMap = {}
