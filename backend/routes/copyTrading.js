@@ -810,7 +810,13 @@ router.get('/admin/dashboard', verifyAdminToken, async (req, res) => {
           total: totalCopyTrades,
           open: openCopyTrades
         },
-        adminPool: settings.adminCopyPool,
+        // One platform-wide pool - CopySettings carries no adminId - so only
+        // the operator (and their own staff) is shown it. A broker was reading
+        // the platform's money as their own, and the client is not trusted to
+        // hide it: the number must not leave the server.
+        ...((req.userType === 'SUPER_ADMIN' || req.admin?.role === 'SUPER_ADMIN')
+          ? { adminPool: settings.adminCopyPool }
+          : {}),
         todayCommissions: todayCommissions[0] || { totalCommission: 0, adminShare: 0, masterShare: 0 }
       }
     })
