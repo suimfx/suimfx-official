@@ -33,6 +33,9 @@ const AdminTradeManagement = () => {
   const [loading, setLoading] = useState(true)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [showEditModal, setShowEditModal] = useState(false)
+  // Editing a trade rewrites a real balance, so the change is shown back
+  // before it is applied: field, old value, new value.
+  const [pendingEdit, setPendingEdit] = useState(null)
   const [showCloseModal, setShowCloseModal] = useState(false)
   const [selectedTrade, setSelectedTrade] = useState(null)
   const [users, setUsers] = useState([])
@@ -271,6 +274,24 @@ const AdminTradeManagement = () => {
   }
 
   // Full edit trade - admin can change any field
+  const num = (v) => (v === '' || v === null || v === undefined ? null : parseFloat(v))
+
+  const buildEditDiff = () => {
+    if (!selectedTrade) return []
+    const fields = [
+      ['Open price', 'openPrice', selectedTrade.openPrice],
+      ['Close price', 'closePrice', selectedTrade.closePrice],
+      ['Lots', 'quantity', selectedTrade.quantity],
+      ['Stop loss', 'stopLoss', selectedTrade.stopLoss],
+      ['Take profit', 'takeProfit', selectedTrade.takeProfit],
+      ['Realised P&L', 'realizedPnl', selectedTrade.realizedPnl],
+    ]
+    const show = (v) => (v === null || v === undefined || v === '' ? '-' : String(v))
+    return fields
+      .map(([label, key, current]) => ({ label, from: show(current ?? null), to: show(num(editForm[key])) }))
+      .filter((d) => d.from !== d.to)
+  }
+
   const handleEditTrade = async () => {
     if (!selectedTrade) return
     try {
@@ -1021,6 +1042,49 @@ const AdminTradeManagement = () => {
       )}
 
       {/* Full Edit Trade Modal */}
+      {pendingEdit && selectedTrade && (
+        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[60] p-4">
+          <div className="bg-dark-800 rounded-xl border border-dark-500 w-full max-w-md">
+            <div className="p-5 border-b border-dark-500">
+              <h3 className="text-white text-lg font-semibold">Confirm trade edit</h3>
+              <p className="text-gray-400 text-sm mt-1">
+                {selectedTrade.tradeId} &middot; {selectedTrade.symbol} &middot; {selectedTrade.side}
+              </p>
+            </div>
+            <div className="p-5 space-y-2">
+              {pendingEdit.map((d) => (
+                <div key={d.label} className="flex items-center justify-between text-sm">
+                  <span className="text-gray-400">{d.label}</span>
+                  <span className="text-white">
+                    <span className="text-gray-500 line-through mr-2">{d.from}</span>
+                    {d.to}
+                  </span>
+                </div>
+              ))}
+              <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 mt-4">
+                <p className="text-yellow-500 text-xs">
+                  This rewrites the trade and the account balance that follows from it. The user is not notified.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3 p-5 pt-0">
+              <button
+                onClick={() => setPendingEdit(null)}
+                className="flex-1 py-2 bg-dark-700 hover:bg-dark-600 text-white rounded-lg"
+              >
+                Back
+              </button>
+              <button
+                onClick={() => { setPendingEdit(null); handleEditTrade() }}
+                className="flex-1 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium"
+              >
+                Yes, apply
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showEditModal && selectedTrade && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-dark-800 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
@@ -1157,7 +1221,14 @@ const AdminTradeManagement = () => {
                   Cancel
                 </button>
                 <button
-                  onClick={handleEditTrade}
+                  onClick={() => {
+                    const diff = buildEditDiff()
+                    if (!diff.length) {
+                      alert('Nothing to save - no field was changed.')
+                      return
+                    }
+                    setPendingEdit(diff)
+                  }}
                   className="flex-1 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg"
                 >
                   Save Changes

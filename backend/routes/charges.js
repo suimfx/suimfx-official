@@ -28,7 +28,7 @@ router.get('/spreads', async (req, res) => {
     let spreadQuery = {
       isActive: true,
       $and: [
-        { $or: [{ spreadValue: { $gt: 0 } }, { spreadOverride: true }] },
+        { $or: [{ spreadValue: { $gt: 0 } }, { spreadOverride: true }, { commissionValue: { $gt: 0 } }, { commissionOverride: true }] },
         {
           $or: [
             ...(effectiveAdminId ? [{ adminId: effectiveAdminId }] : []),
@@ -61,15 +61,34 @@ router.get('/spreads', async (req, res) => {
     }
     const allSymbols = Object.values(segmentSymbols).flat()
 
+    // Spread and commission are resolved per field, the way the engine merges
+    // them: a broker can set the spread per instrument and the commission
+    // globally, and the trader must be shown both, not whichever level won.
+    const wins = (held, level, hasAdmin) => {
+      if (!held) return true
+      if (priorityOrder[level] < priorityOrder[held.level]) return true
+      return priorityOrder[level] === priorityOrder[held.level] && hasAdmin && !held.hasAdmin
+    }
+
     const setSpread = (symbol, charge) => {
-      const existing = spreadMap[symbol]
-      if (!existing) {
-        spreadMap[symbol] = { spread: charge.spreadValue, spreadType: charge.spreadType, level: charge.level, hasAdmin: !!charge.adminId }
-      } else if (priorityOrder[charge.level] < priorityOrder[existing.level]) {
-        spreadMap[symbol] = { spread: charge.spreadValue, spreadType: charge.spreadType, level: charge.level, hasAdmin: !!charge.adminId }
-      } else if (priorityOrder[charge.level] === priorityOrder[existing.level] && !!charge.adminId && !existing.hasAdmin) {
-        // Same level but admin-specific overrides global
-        spreadMap[symbol] = { spread: charge.spreadValue, spreadType: charge.spreadType, level: charge.level, hasAdmin: true }
+      const e = spreadMap[symbol] || (spreadMap[symbol] = {})
+      const hasAdmin = !!charge.adminId
+      if (charge.spreadValue > 0 || charge.spreadOverride) {
+        if (wins(e._sp, charge.level, hasAdmin)) {
+          e.spread = charge.spreadValue
+          e.spreadType = charge.spreadType
+          e.level = charge.level
+          e.hasAdmin = hasAdmin
+          e._sp = { level: charge.level, hasAdmin }
+        }
+      }
+      if (charge.commissionValue > 0 || charge.commissionOverride) {
+        if (wins(e._cm, charge.level, hasAdmin)) {
+          e.commission = charge.commissionValue
+          e.commissionType = charge.commissionType
+          e.commissionLevel = charge.level
+          e._cm = { level: charge.level, hasAdmin }
+        }
       }
     }
 
@@ -91,6 +110,11 @@ router.get('/spreads', async (req, res) => {
       }
     }
     
+    for (const entry of Object.values(spreadMap)) {
+      delete entry._sp
+      delete entry._cm
+    }
+
     res.json({ success: true, spreads: spreadMap })
   } catch (error) {
     console.error('Error fetching spreads:', error)

@@ -9,7 +9,7 @@ import priceService from '../services/priceService'
 import binanceApiService from '../services/binanceApi'
 
 import priceStreamService from '../services/priceStream'
-import { loadSpreads } from '../services/spreadMarkup'
+import { loadSpreads, spreadUnitLabel } from '../services/spreadMarkup'
 
 import { showTradeToast } from '../components/TradeToast'
 
@@ -34,6 +34,26 @@ const TradingPage = () => {
   const charges = chargeVisibility || {}
   const showCommission = charges.commission !== false
   const showSwap = charges.swap !== false
+  const showSpread = charges.spread !== false
+
+  // The order ticket printed a fixed "10 pips / $10 per lot" whatever the
+  // broker had configured. Read the charges that will actually be applied.
+  const ticketCharges = (symbol, lots) => {
+    const cfg = adminSpreads[symbol]
+    if (!cfg) return null
+    const qty = Number(lots) || 0
+    const out = {}
+    if (cfg.spread > 0) out.spread = `${Number(cfg.spread)}${spreadUnitLabel(symbol, cfg.spreadType)}`
+    if (cfg.commission > 0) {
+      const v = Number(cfg.commission)
+      out.commission = cfg.commissionType === 'PERCENTAGE'
+        ? `${v}% of volume`
+        : cfg.commissionType === 'PER_TRADE'
+          ? `$${v.toFixed(2)} per trade`
+          : `$${(v * qty).toFixed(2)} ($${v}/lot)`
+    }
+    return (out.spread || out.commission) ? out : null
+  }
 
 
   const navigate = useNavigate()
@@ -4489,29 +4509,27 @@ const TradingPage = () => {
 
 
 
-                  {/* Trading Charges */}
-
-                  <div className={`rounded p-3 mb-3 ${isDarkMode ? 'bg-[#1a1a1a]' : 'bg-gray-50 border border-gray-200'}`}>
-
-                    <div className={`text-xs font-medium mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Trading Charges</div>
-
-                    <div className="flex justify-between text-xs mb-1">
-
-                      <span className="text-gray-400">Spread</span>
-
-                      <span className={isDarkMode ? 'text-white' : 'text-gray-900'}>10 pips</span>
-
-                    </div>
-
-                    <div className="flex justify-between text-xs">
-
-                      <span className="text-gray-400">Commission</span>
-
-                      <span className={isDarkMode ? 'text-white' : 'text-gray-900'}>$0.10 ($10/lot)</span>
-
-                    </div>
-
-                  </div>
+                  {/* Trading Charges - whatever this broker has configured */}
+                  {(() => {
+                    const tc = ticketCharges(selectedInstrument?.symbol, volume)
+                    if (!tc) return null
+                    const rows = [
+                      showSpread && tc.spread ? ['Spread', tc.spread] : null,
+                      showCommission && tc.commission ? ['Commission', tc.commission] : null,
+                    ].filter(Boolean)
+                    if (!rows.length) return null
+                    return (
+                      <div className={`rounded p-3 mb-3 ${isDarkMode ? 'bg-[#1a1a1a]' : 'bg-gray-50 border border-gray-200'}`}>
+                        <div className={`text-xs font-medium mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Trading Charges</div>
+                        {rows.map(([label, value], i) => (
+                          <div key={label} className={`flex justify-between text-xs ${i < rows.length - 1 ? 'mb-1' : ''}`}>
+                            <span className="text-gray-400">{label}</span>
+                            <span className={isDarkMode ? 'text-white' : 'text-gray-900'}>{value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  })()}
 
 
 
@@ -4835,29 +4853,27 @@ const TradingPage = () => {
 
 
 
-                  {/* Trading Charges */}
-
-                  <div className={`rounded p-3 mb-3 ${isDarkMode ? 'bg-[#1a1a1a]' : 'bg-gray-50 border border-gray-200'}`}>
-
-                    <div className={`text-xs font-medium mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Trading Charges</div>
-
-                    <div className="flex justify-between text-xs mb-1">
-
-                      <span className="text-gray-400">Spread</span>
-
-                      <span className={isDarkMode ? 'text-white' : 'text-gray-900'}>10 pips</span>
-
-                    </div>
-
-                    <div className="flex justify-between text-xs">
-
-                      <span className="text-gray-400">Commission</span>
-
-                      <span className={isDarkMode ? 'text-white' : 'text-gray-900'}>$0.10 ($10/lot)</span>
-
-                    </div>
-
-                  </div>
+                  {/* Trading Charges - whatever this broker has configured */}
+                  {(() => {
+                    const tc = ticketCharges(selectedInstrument?.symbol, volume)
+                    if (!tc) return null
+                    const rows = [
+                      showSpread && tc.spread ? ['Spread', tc.spread] : null,
+                      showCommission && tc.commission ? ['Commission', tc.commission] : null,
+                    ].filter(Boolean)
+                    if (!rows.length) return null
+                    return (
+                      <div className={`rounded p-3 mb-3 ${isDarkMode ? 'bg-[#1a1a1a]' : 'bg-gray-50 border border-gray-200'}`}>
+                        <div className={`text-xs font-medium mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Trading Charges</div>
+                        {rows.map(([label, value], i) => (
+                          <div key={label} className={`flex justify-between text-xs ${i < rows.length - 1 ? 'mb-1' : ''}`}>
+                            <span className="text-gray-400">{label}</span>
+                            <span className={isDarkMode ? 'text-white' : 'text-gray-900'}>{value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  })()}
 
                 </div>
 

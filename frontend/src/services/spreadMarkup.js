@@ -81,6 +81,15 @@ export function applySpread(symbol, price) {
   return { ...price, mid, bid: mid - half, ask: mid + half, spread: d }
 }
 
+// How a configured spread reads to a trader: the admin types pips for forex,
+// cents for metals and USD for crypto, and the number is stored as typed.
+export function spreadUnitLabel(symbol, type) {
+  if (type === 'PERCENTAGE') return '%'
+  if (CRYPTO.has(symbol)) return ' USD'
+  if (/^(XAU|XAG|XPT|XPD)/.test(symbol)) return ' cents'
+  return ' pips'
+}
+
 export function applySpreadAll(prices) {
   if (!prices) return prices
   const out = {}
