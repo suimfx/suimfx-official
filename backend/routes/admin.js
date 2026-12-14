@@ -52,11 +52,13 @@ router.get('/dashboard-stats', requireSidebarPermission(PERMISSIONS.SIDEBAR.OVER
     const withdrawalMatch = { type: 'Withdrawal', status: { $in: ['Approved', 'Completed'] } }
     const pendingWithdrawalMatch = { type: 'Withdrawal', status: 'Pending' }
     
-    if (userIds.length > 0) {
-      depositMatch.userId = { $in: userIds }
-      withdrawalMatch.userId = { $in: userIds }
-      pendingWithdrawalMatch.userId = { $in: userIds }
-    }
+    // Always scope, even to an empty list. Skipping the filter when a broker
+    // has no users yet made the aggregate match every transaction on the
+    // platform, so a brand-new panel showed the whole platform's deposits and
+    // withdrawals as its own.
+    depositMatch.userId = { $in: userIds }
+    withdrawalMatch.userId = { $in: userIds }
+    pendingWithdrawalMatch.userId = { $in: userIds }
     
     const depositStats = await Transaction.aggregate([
       { $match: depositMatch },
@@ -69,10 +71,7 @@ router.get('/dashboard-stats', requireSidebarPermission(PERMISSIONS.SIDEBAR.OVER
     const pendingWithdrawals = await Transaction.countDocuments(pendingWithdrawalMatch)
     
     // Get active trades count (filtered by admin's users)
-    const tradeQuery = { status: { $in: ['OPEN', 'PENDING'] } }
-    if (userIds.length > 0) {
-      tradeQuery.userId = { $in: userIds }
-    }
+    const tradeQuery = { status: { $in: ['OPEN', 'PENDING'] }, userId: { $in: userIds } }
     const activeTrades = await Trade.countDocuments(tradeQuery)
     
     res.json({

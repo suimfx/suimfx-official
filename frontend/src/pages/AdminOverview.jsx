@@ -5,7 +5,6 @@ import {
   Users,
   TrendingUp,
   Wallet,
-  CreditCard,
   RefreshCw,
   Calendar,
   BookOpen,
@@ -217,18 +216,6 @@ const AdminOverview = () => {
       icon: TrendingUp, 
       color: isAdmin ? 'blue' : 'green'
     },
-    { 
-      title: 'Total Deposits', 
-      value: `$${stats.totalDeposits.toLocaleString()}`, 
-      icon: Wallet, 
-      color: isAdmin ? 'blue' : 'purple'
-    },
-    { 
-      title: 'Total Withdrawals', 
-      value: `$${stats.totalWithdrawals.toLocaleString()}`, 
-      icon: CreditCard, 
-      color: isAdmin ? 'blue' : 'orange'
-    },
   ]
 
   return (
@@ -264,7 +251,7 @@ const AdminOverview = () => {
       )}
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         {statCards.map((stat, index) => (
           <div key={index} className={`bg-dark-800 rounded-xl p-5 border ${
             isAdmin ? 'border-blue-500/20' : 'border-gray-800'

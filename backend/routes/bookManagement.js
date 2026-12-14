@@ -312,10 +312,10 @@ router.get('/stats', async (req, res) => {
     const aBookTradeQuery = { bookType: 'A', status: 'OPEN' }
     const bBookTradeQuery = { bookType: 'B', status: 'OPEN' }
     
-    if (userIds && userIds.length > 0) {
-      aBookTradeQuery.userId = { $in: userIds }
-      bBookTradeQuery.userId = { $in: userIds }
-    }
+    // Scope to this admin's users even when they have none, or the counts
+    // below fall back to every tenant's open trades.
+    aBookTradeQuery.userId = { $in: userIds || [] }
+    bBookTradeQuery.userId = { $in: userIds || [] }
     
     const aBookTrades = await Trade.countDocuments(aBookTradeQuery)
     const bBookTrades = await Trade.countDocuments(bBookTradeQuery)

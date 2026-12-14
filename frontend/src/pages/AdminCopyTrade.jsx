@@ -180,7 +180,7 @@ const AdminCopyTrade = () => {
   return (
     <AdminLayout title="Copy Trade Management" subtitle="Manage master traders and copy trading">
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 ${adminUser?.role === 'SUPER_ADMIN' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
         <div className="bg-dark-800 rounded-xl p-5 border border-gray-800">
           <div className="flex items-center gap-2 mb-2">
             <Star size={18} className="text-yellow-500" />
@@ -204,13 +204,17 @@ const AdminCopyTrade = () => {
           <p className="text-white text-2xl font-bold">{dashboard?.copyTrades?.total || 0}</p>
           <p className="text-blue-500 text-xs">{dashboard?.copyTrades?.open || 0} open</p>
         </div>
-        <div className="bg-dark-800 rounded-xl p-5 border border-gray-800">
-          <div className="flex items-center gap-2 mb-2">
-            <DollarSign size={18} className="text-purple-500" />
-            <p className="text-gray-500 text-sm">Admin Pool</p>
+        {/* One platform-wide pool: CopySettings has no adminId, so on a
+            white-label panel this was the operator's money, not the broker's. */}
+        {adminUser?.role === 'SUPER_ADMIN' && (
+          <div className="bg-dark-800 rounded-xl p-5 border border-gray-800">
+            <div className="flex items-center gap-2 mb-2">
+              <DollarSign size={18} className="text-purple-500" />
+              <p className="text-gray-500 text-sm">Admin Pool</p>
+            </div>
+            <p className="text-white text-2xl font-bold">${dashboard?.adminPool?.toFixed(2) || '0.00'}</p>
           </div>
-          <p className="text-white text-2xl font-bold">${dashboard?.adminPool?.toFixed(2) || '0.00'}</p>
-        </div>
+        )}
       </div>
 
       {/* Tabs */}
